@@ -6,7 +6,7 @@
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
-<title>서울 구호쉘터 설치·수용 시뮬레이터 v1.1</title>
+<title>서울 구호쉘터 설치·수용 시뮬레이터 v1.2</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;700;900&display=swap" rel="stylesheet">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
@@ -81,7 +81,7 @@ details summary{cursor:pointer;color:var(--navy);font-weight:500;font-size:.9rem
 </head>
 <body class="force-mobile">
 <div class="nav"><div class="nav-inner">
-  <h1>서울 구호쉘터 설치·수용 시뮬레이터 <span class="ver" id="verTag">v1.1</span></h1>
+  <h1>서울 구호쉘터 설치·수용 시뮬레이터 <span class="ver" id="verTag">v1.2</span></h1>
   <div class="viewtoggle"><button id="vMobile" class="on" onclick="setView('m')">모바일</button><button id="vPc" onclick="setView('p')">PC</button></div>
 </div></div>
 
@@ -90,6 +90,7 @@ details summary{cursor:pointer;color:var(--navy);font-weight:500;font-size:.9rem
     <button class="on" data-pane="pSim" onclick="showPane(this)">시설 시뮬레이션</button>
     <button data-pane="pGu" onclick="showPane(this)">자치구·서울 집계</button>
     <button data-pane="pData" onclick="showPane(this)">대피소 자료 등록</button>
+    <button data-pane="pOps" onclick="showPane(this)">설치·철거 운영</button>
     <button data-pane="pRule" onclick="showPane(this)">산정 기준</button>
   </div>
 
@@ -151,22 +152,28 @@ details summary{cursor:pointer;color:var(--navy);font-weight:500;font-size:.9rem
         </div>
         <label>냉난방 직풍·점검 이격(m)</label>
         <input id="hvacGap" type="number" min="0" step="0.1" value="1.5" oninput="run()">
+        <div class="row2">
+          <div><label>화장실 근처 쉘터 출입구</label>
+            <select id="toiletDir" onchange="run()"><option value="away">화장실 반대쪽으로 (권장)</option><option value="none">고려 안 함</option></select></div>
+          <div><label>냉난방 근처 쉘터 출입구</label>
+            <select id="hvacDir" onchange="run()"><option value="away">송풍 방향 피해서 (권장)</option><option value="none">고려 안 함</option></select></div>
+        </div>
       </div>
 
       <div class="card">
         <h2><span class="n">4</span>쉘터 배치 조건</h2>
-        <div class="hint">쉘터 2.4m × 2.4m (5.76㎡). 통로 폭은 현장 소방·피난 동선 확인 후 확정.</div>
+        <div class="hint">쉘터 2.4m × 2.4m (5.76㎡). 좌우 간격 20~50cm, 통로 1~1.5m, 출입구는 서로 마주보지 않게 하고 출입구 쪽을 통로로 확보.</div>
         <label>배치 방식</label>
         <select id="layout" onchange="run()">
-          <option value="b2b">등맞댐 2열 (출입구는 각각 통로 방향)</option>
-          <option value="single">단일열 (모든 출입구 한 방향)</option>
+          <option value="single" selected>한 방향 배치 — 출입구 마주보지 않음 (권장)</option>
+          <option value="b2b">등맞댐 2열 — 통로 양쪽 출입구 마주봄 (비권장)</option>
         </select>
         <div class="row2">
-          <div><label>쉘터 간 간격(m)</label><input id="gap" type="number" min="0" step="0.1" value="0.5" oninput="run()"></div>
-          <div><label>줄 사이 통로(m)</label><input id="rowAisle" type="number" min="0" step="0.1" value="1.2" oninput="run()"></div>
+          <div><label>쉘터 좌우 간격(m) <span class="hint">0.2~0.5</span></label><input id="gap" type="number" min="0.2" max="0.5" step="0.05" value="0.3" oninput="run()"></div>
+          <div><label>줄 사이 통로(m) <span class="hint">1~1.5</span></label><input id="rowAisle" type="number" min="1" max="1.5" step="0.1" value="1.2" oninput="run()"></div>
         </div>
         <div class="row2">
-          <div><label>주 통로 폭(m)</label><input id="mainAisle" type="number" min="0" step="0.1" value="1.8" oninput="run()"></div>
+          <div><label>주 통로 폭(m) <span class="hint">1~1.5 이상</span></label><input id="mainAisle" type="number" min="1" step="0.1" value="1.5" oninput="run()"></div>
           <div><label>주 통로 개수(세로 방향)</label><input id="mainN" type="number" min="0" max="5" step="1" value="1" oninput="run()"></div>
         </div>
         <div class="row2">
@@ -334,6 +341,91 @@ details summary{cursor:pointer;color:var(--navy);font-weight:500;font-size:.9rem
     </div>
   </div>
 
+  <!-- ================= 설치·철거 운영 ================= -->
+  <div class="pane" id="pOps">
+    <div class="grid">
+    <div>
+      <div class="card">
+        <h2>설치 유의사항 체크리스트 <span class="hint" id="ckProg"></span></h2>
+        <div id="ckList"></div>
+        <button class="btn sub small" onclick="resetChecklist()">체크 초기화</button>
+      </div>
+      <div class="card">
+        <h2>협동·분업 인원 산정</h2>
+        <div class="hint" id="teamBase"></div>
+        <div class="row2">
+          <div><label>쉘터 1동 설치 인원(명)</label><input id="tPer" type="number" min="1" step="1" value="2" oninput="runOps()"></div>
+          <div><label>1동 설치 시간(분)</label><input id="tSetMin" type="number" min="1" step="1" value="10" oninput="runOps()"></div>
+        </div>
+        <div class="row2">
+          <div><label>설치 목표 시간(분)</label><input id="tSetGoal" type="number" min="10" step="5" value="60" oninput="runOps()"></div>
+          <div><label>1동 철거·점검 시간(분)</label><input id="tDisMin" type="number" min="1" step="1" value="8" oninput="runOps()"></div>
+        </div>
+        <div class="row2">
+          <div><label>철거 목표 시간(분)</label><input id="tDisGoal" type="number" min="10" step="5" value="60" oninput="runOps()"></div>
+          <div><label>입소 접수 1인당 처리(명/시간)</label><input id="tReg" type="number" min="10" step="10" value="60" oninput="runOps()"></div>
+        </div>
+      </div>
+    </div>
+    <div>
+      <div class="card">
+        <h2>작업조 편성(권장)</h2>
+        <table id="teamTbl"></table>
+        <div class="chartbox" style="margin-top:6px"><canvas id="cTeam"></canvas></div>
+      </div>
+      <div class="card">
+        <h2>설치 순서</h2>
+        <ol class="warnlist">
+          <li>반입·하역 위치 확인 → 주 출입구·비상구·소방 이동로 확보</li>
+          <li>바닥에 구역 표시: 접수·구호품 적재·출입구·대기 공간 먼저 확보</li>
+          <li>통로(1~1.5m)·쉘터 위치 표시, 화장실·냉난방 쪽 출입구 방향 결정</li>
+          <li>안쪽(출입구에서 먼 곳)부터 배치도 번호 순으로 설치</li>
+          <li>좌우 간격 20~50cm, 출입구가 마주보지 않고 통로를 향하는지 확인</li>
+          <li>고정 상태·통로 막힘 최종 점검 후 접수·배정 시작</li>
+        </ol>
+      </div>
+      <div class="card">
+        <h2>철거 순서 (점검하면서 철거)</h2>
+        <ol class="warnlist">
+          <li>입소자 퇴소·개인물품 반출 확인</li>
+          <li>출입구 쪽부터 배치도 번호 역순으로 철거 (출구에 자재 몰림 방지)</li>
+          <li>철거하면서 프레임·원단·연결부·바닥재 상태 점검</li>
+          <li>정상/불량 분리 적재, 불량 부위 표시</li>
+          <li>수량 확인 (설치 수량 = 회수 + 분실) 후 아래 점검표 기록</li>
+          <li>구호품 잔량 정리 → 시설 원상복구 확인</li>
+        </ol>
+      </div>
+      <div class="card">
+        <h2>철수 점검·불량품 수량</h2>
+        <div class="row2">
+          <div><label>설치 수량(동)</label><input id="dSet" type="number" min="0" step="1" oninput="runDefect()"></div>
+          <div><label>회수 수량(동)</label><input id="dBack" type="number" min="0" step="1" oninput="runDefect()"></div>
+        </div>
+        <div class="row3">
+          <div><label>프레임 불량</label><input id="dFrame" type="number" min="0" step="1" value="0" oninput="runDefect()"></div>
+          <div><label>원단·커버 불량</label><input id="dCover" type="number" min="0" step="1" value="0" oninput="runDefect()"></div>
+          <div><label>연결부 불량</label><input id="dJoint" type="number" min="0" step="1" value="0" oninput="runDefect()"></div>
+        </div>
+        <div class="row2">
+          <div><label>바닥재 불량</label><input id="dFloor" type="number" min="0" step="1" value="0" oninput="runDefect()"></div>
+          <div><label>기타 불량</label><input id="dEtc" type="number" min="0" step="1" value="0" oninput="runDefect()"></div>
+        </div>
+        <div class="kpis" style="margin-top:6px">
+          <div class="kpi"><div class="k">정상 회수</div><div class="v" id="dOk">-</div><div class="u">동</div></div>
+          <div class="kpi"><div class="k">불량</div><div class="v" id="dBad">-</div><div class="u" id="dRate">동</div></div>
+          <div class="kpi"><div class="k">분실·미회수</div><div class="v" id="dLost">-</div><div class="u">동</div></div>
+          <div class="kpi"><div class="k">점검 상태</div><div class="v" id="dStat" style="font-size:1rem">-</div><div class="u"></div></div>
+        </div>
+        <div class="chartbox" style="margin-top:6px"><canvas id="cDefect"></canvas></div>
+        <button class="btn" onclick="saveDefect()">점검 기록 저장</button>
+        <button class="btn sub small" onclick="exportDefect()">CSV 내보내기</button>
+        <div class="tblwrap" style="margin-top:6px"><table id="defTbl"></table></div>
+        <div class="hint">기록은 이 기기 브라우저에만 저장됩니다.</div>
+      </div>
+    </div>
+    </div>
+  </div>
+
   <!-- ================= 기준 ================= -->
   <div class="pane" id="pRule">
     <div class="card">
@@ -346,6 +438,7 @@ details summary{cursor:pointer;color:var(--navy);font-weight:500;font-size:.9rem
         <tr><td>③ 출입구·화장실</td><td>비상구 전면 확보, 화장실 위치별 연결 통로 차감, 출입구 방향 표시</td></tr>
         <tr><td>④ 냉난방·바람</td><td>설비 벽면에서 직풍·점검 이격 띠 제외</td></tr>
         <tr><td>⑤ 설치·철거 순서</td><td>배치도 번호: 안쪽부터 설치(1→), 철거는 출입구 쪽부터 역순 권장</td></tr>
+        <tr><td>설치 유의사항</td><td>좌우 간격 20~50cm, 통로 1~1.5m, 출입구 마주보지 않음, 화장실·냉난방 쪽 출입구 방향, 설치·철거 순서, 분업 인원, 철수 점검·불량 수량(「설치·철거 운영」 탭)</td></tr>
         <tr><td>⑥ 협동·분업</td><td>현장 총괄·설치·구호물품·접수·시설동선·철거 6개 조 운영(기준서 3.6)</td></tr>
       </table>
       <h3>수용인원 표시 구분</h3>
@@ -372,11 +465,11 @@ details summary{cursor:pointer;color:var(--navy);font-weight:500;font-size:.9rem
     </div>
   </div>
 
-  <div class="foot">서울 구호쉘터 설치·수용 시뮬레이터 <b id="verFoot">v1.1</b> · 결과는 계획 검토용이며 현장 확인 전 확정값이 아닙니다.</div>
+  <div class="foot">서울 구호쉘터 설치·수용 시뮬레이터 <b id="verFoot">v1.2</b> · 결과는 계획 검토용이며 현장 확인 전 확정값이 아닙니다.</div>
 </div>
 
 <script>
-const VERSION = 'v1.1';
+const VERSION = 'v1.2';
 const SH = 2.4;               // 쉘터 한 변(m)
 const SH_AREA = SH * SH;      // 5.76㎡
 const PALLET = 1.21, PALLET_MARGIN = 1.5;
@@ -410,6 +503,7 @@ function showPane(btn){
   document.querySelectorAll('.pane').forEach(p=>p.classList.remove('on'));
   $(btn.dataset.pane).classList.add('on');
   if(btn.dataset.pane==='pData') renderFacTable();
+  if(btn.dataset.pane==='pOps'){ renderChecklist(); runOps(); runDefect(); renderDefTbl(); }
   Object.values(charts).forEach(c=>c&&c.resize());
 }
 
@@ -550,7 +644,7 @@ function readCond(){
     ratio:Math.max(1,num('ratio')), floorPct:Math.min(100,Math.max(10,num('floorPct')||100)),
     unusable:num('unusable'), emExits:num('emExits'), emClear:num('emClear'),
     toilet:$('toilet').value, toiletW:num('toiletW'), hvac:$('hvac').value, hvacGap:num('hvacGap'),
-    layout:$('layout').value, gap:num('gap'), rowAisle:num('rowAisle'), mainAisle:num('mainAisle'),
+    layout:$('layout').value, toiletDir:$('toiletDir').value, hvacDir:$('hvacDir').value, gap:num('gap'), rowAisle:num('rowAisle'), mainAisle:num('mainAisle'),
     mainN:Math.max(0,Math.round(num('mainN'))), wallGap:num('wallGap'), doorClear:num('doorClear'),
     aReg:num('aReg'), aWait:num('aWait'), aOps:num('aOps'), aEntr:num('aEntr'),
     pallets:num('pWater')+num('pFood')+num('pBlanket')+num('pHyg')+num('pKit')+num('pEtc'),
@@ -634,7 +728,12 @@ function finish(r,c,dims){
     else r.status='잠정 산정';
   }
   if(dims.estimated) r.warns.push('실내 치수를 공식 면적으로 추정했습니다(잠정 산정). 평면도 또는 실측 치수를 입력하세요.');
-  if(c.mainAisle < 1.2) r.warns.push('주 통로 폭이 1.2m 미만입니다. 휠체어·구호품 운반 동선을 확인하세요.');
+  if(c.gap < 0.2 || c.gap > 0.5) r.warns.push(`쉘터 좌우 간격 ${c.gap}m — 유의사항 기준(20~50cm)을 벗어났습니다.`);
+  if(c.rowAisle < 1.0 || c.rowAisle > 1.5) r.warns.push(`줄 사이 통로 ${c.rowAisle}m — 유의사항 기준(1~1.5m)을 벗어났습니다.`);
+  if(c.mainAisle < 1.0) r.warns.push('주 통로 폭이 1m 미만입니다. 유의사항 기준(1~1.5m 이상)을 확인하세요.');
+  if(c.layout==='b2b') r.warns.push('등맞댐 2열은 통로 양쪽 쉘터 출입구가 서로 마주봅니다. 「한 방향 배치」를 권장합니다.');
+  if(c.toilet!=='out' && c.toiletDir==='none') r.warns.push('화장실 인접 쉘터는 출입구가 화장실을 향하지 않게 방향을 정하세요(냄새·소음·동선).');
+  if(c.hvac!=='none' && c.hvacDir==='none') r.warns.push('냉난방기 인접 쉘터는 출입구가 송풍 방향을 향하지 않게 설치 방향을 정하세요.');
   if(c.emExits < 1) r.warns.push('비상 출입구가 0개입니다. 피난 동선을 확인하세요.');
   if(c.per > 4) r.warns.push('쉘터당 5명 이상은 제품 내부 사용면적 확인이 필요합니다.');
   if(shelters>0 && r.cap/Math.max(1,eff) > 1/2.6) r.warns.push('쉘터 기준 인원이 1인당 2.6㎡(응급기) 참고치를 초과합니다.');
@@ -815,9 +914,9 @@ function download(name, text, type){
 }
 function exportScenarios(){ download('쉘터_시나리오.json', JSON.stringify(safeGet(LS_SCN)||[], null, 2), 'application/json'); }
 function resetConditions(){
-  const def={ratio:1.5,floorPct:100,unusable:0,emExits:2,emClear:6,toiletW:1.5,hvacGap:1.5,gap:0.5,rowAisle:1.2,mainAisle:1.8,mainN:1,wallGap:1.0,doorClear:1.0,aReg:12,aWait:15,aOps:12,aEntr:10,pWater:2,pFood:2,pBlanket:2,pHyg:1,pKit:2,pEtc:0};
+  const def={ratio:1.5,floorPct:100,unusable:0,emExits:2,emClear:6,toiletW:1.5,hvacGap:1.5,gap:0.3,rowAisle:1.2,mainAisle:1.5,mainN:1,wallGap:1.0,doorClear:1.0,aReg:12,aWait:15,aOps:12,aEntr:10,pWater:2,pFood:2,pBlanket:2,pHyg:1,pKit:2,pEtc:0};
   Object.entries(def).forEach(([k,v])=>$(k).value=v);
-  $('toilet').value='out'; $('hvac').value='none'; $('layout').value='b2b'; $('perShelter').value='4'; $('verified').value='0';
+  $('toilet').value='out'; $('hvac').value='none'; $('layout').value='single'; $('toiletDir').value='away'; $('hvacDir').value='away'; $('perShelter').value='4'; $('verified').value='0';
   run();
 }
 
@@ -860,6 +959,107 @@ function exportAggCsv(){
   const lines = [['구분','조사시설','산정가능','쉘터수','쉘터기준인원','공식등록인원','현장검증완료','상태'].join(',')].concat(
     aggRows.map(x=>[`"${String(x.label).replace(/"/g,'""')}"`, x.n, x.ok, x.shelters, x.cap, x.off, 0, x.status||'잠정 산정'].join(',')));
   download('쉘터_집계.csv', '﻿'+lines.join('\n'), 'text/csv;charset=utf-8');
+}
+
+
+/* ---------- 설치·철거 운영 ---------- */
+const LS_CK='shelterSim_ck_v1', LS_DEF='shelterSim_def_v1';
+const CHECKS=[
+ ['쉘터 사이즈 2.4m × 2.4m 확인','제품 규격·수량 확인'],
+ ['쉘터 좌우 간격 20~50cm','출입구는 서로 마주보지 않게, 출입구 쪽을 통로로 확보'],
+ ['통로 폭 1~1.5m 확보','주 통로·줄 사이 통로'],
+ ['접수 공간 확보','입소자 등록·배정'],
+ ['구호품 적재 공간 확보','하역·검수·분배'],
+ ['출입구 공간 확보','주 출입구·비상구 주변 비움'],
+ ['대기 공간 확보','접수 전 대기'],
+ ['화장실 근처 쉘터 출입구 방향 고려','화장실을 향하지 않게'],
+ ['냉난방 근처 쉘터 설치 방향 고려','직풍·송풍 방향 피하기'],
+ ['설치 순서 확인','안쪽부터 배치도 번호 순'],
+ ['철거 순서 확인','출입구 쪽부터 역순'],
+ ['협동 인원·분업 인원 편성','작업조별 인원 배치'],
+ ['철수 시 점검하면서 철거','부품 상태 확인'],
+ ['불량품 수량 파악','정상·불량·분실 집계']
+];
+function renderChecklist(){
+  const st = safeGet(LS_CK)||{};
+  $('ckList').innerHTML = CHECKS.map((c,i)=>`<label style="display:flex;gap:6px;align-items:flex-start;margin-top:4px"><input type="checkbox" style="width:auto;margin-top:4px" ${st[i]?'checked':''} onchange="toggleCk(${i},this.checked)"><span><b>${i+1}. ${esc(c[0])}</b> <span class="hint">${esc(c[1])}</span></span></label>`).join('');
+  const n = CHECKS.filter((_,i)=>st[i]).length;
+  $('ckProg').textContent = `(${n}/${CHECKS.length} 완료)`;
+}
+function toggleCk(i,v){ const st=safeGet(LS_CK)||{}; st[i]=v; safeSet(LS_CK,st); renderChecklist(); }
+function resetChecklist(){ safeSet(LS_CK,{}); renderChecklist(); }
+function opsNum(id,def){ const v=parseFloat($(id).value); return isNaN(v)||v<=0?def:v; }
+function runOps(){
+  const r = lastResult && lastResult.r && lastResult.r.ok ? lastResult.r : {shelters:0,cap:0};
+  const c = lastResult ? lastResult.c : readCond();
+  const N = r.shelters||0, cap = r.cap||0;
+  const per=opsNum('tPer',2), setMin=opsNum('tSetMin',10), setGoal=opsNum('tSetGoal',60), disMin=opsNum('tDisMin',8), disGoal=opsNum('tDisGoal',60), reg=opsNum('tReg',60);
+  const fac = $('selFac').value!=='' ? facilities[+$('selFac').value] : null;
+  $('teamBase').innerHTML = `기준: ${esc(fac?fac.gu+' '+fac.name:'직접 입력 시설')} · 쉘터 <b>${fmt(N)}동</b> · 수용 ${fmt(cap)}명 · 구호품 팔레트 ${fmt(c.pallets)}개 (「시설 시뮬레이션」 결과 연동)`;
+  const crews = Math.max(1, Math.ceil(N*setMin/setGoal));
+  const setPeople = N? crews*per : 0;
+  const disCrews = Math.max(1, Math.ceil(N*disMin/disGoal));
+  const disPeople = N? disCrews*per : 0;
+  const goods = Math.max(2, Math.ceil(c.pallets/4)*2);
+  const regP = Math.max(2, Math.ceil(cap/reg/2));
+  const lead = N>100?2:1;
+  const fac2 = N>100?2:1;
+  const rows=[
+    ['현장 총괄·안전조', lead, '배치도·작업구역 통제, 피난통로·비상구 확인'],
+    ['쉘터 설치조', setPeople, `${crews}개 조 × ${per}명 · 1개 조 ${Math.ceil(N/crews)||0}동 · 약 ${Math.ceil((Math.ceil(N/crews)||0)*setMin)}분`],
+    ['구호물품조', goods, '하역·검수·분류·적재·분배'],
+    ['접수·배정조', regP, '입소자 등록·가족 단위 배정·위치 안내'],
+    ['시설·동선조', fac2, '출입구·화장실·냉난방·전기·통로 확인'],
+    ['철거·회수조(철수 시)', disPeople, `${disCrews}개 조 × ${per}명 · 점검하면서 철거·불량 분류`]
+  ];
+  const setTotal = rows.slice(0,5).reduce((a,x)=>a+x[1],0);
+  $('teamTbl').innerHTML = '<tr><th>작업조</th><th class="num">인원</th><th>임무·산정</th></tr>' + rows.map(x=>`<tr><td>${x[0]}</td><td class="num">${fmt(x[1])}명</td><td style="white-space:normal">${esc(x[2])}</td></tr>`).join('') +
+    `<tr><th>설치·운영 합계</th><th class="num">${fmt(setTotal)}명</th><th>철수 시 철거·회수조 ${fmt(disPeople)}명 별도</th></tr>`;
+  if(!$('dSet').value && N) $('dSet').placeholder = String(N);
+  mkChart('cTeam',{type:'bar',data:{labels:rows.map(x=>x[0].replace('(철수 시)','')),datasets:[{label:'인원(명)',data:rows.map(x=>x[1]),backgroundColor:[CHART_COLORS.gray,CHART_COLORS.navy,CHART_COLORS.amber,CHART_COLORS.blue,CHART_COLORS.sky,CHART_COLORS.green]}]},
+    options:{responsive:true,maintainAspectRatio:false,indexAxis:'y',plugins:{legend:{display:false},tooltip:{callbacks:{label:x=>x.raw+'명'}}},scales:{x:{beginAtZero:true,ticks:{precision:0}}}}});
+}
+function defectVals(){
+  const N = lastResult && lastResult.r ? (lastResult.r.shelters||0) : 0;
+  const setQ = $('dSet').value!==''? num('dSet') : N;
+  const back = $('dBack').value!==''? num('dBack') : setQ;
+  const parts = {frame:num('dFrame'),cover:num('dCover'),joint:num('dJoint'),floor:num('dFloor'),etc:num('dEtc')};
+  const bad = Object.values(parts).reduce((a,b)=>a+b,0);
+  return {setQ, back, bad, ok:Math.max(0,back-bad), lost:Math.max(0,setQ-back), parts};
+}
+function runDefect(){
+  const d=defectVals();
+  $('dOk').textContent=fmt(d.ok); $('dBad').textContent=fmt(d.bad); $('dLost').textContent=fmt(d.lost);
+  $('dRate').textContent = `동 (불량률 ${d.back?Math.round(d.bad/d.back*1000)/10:0}%)`;
+  let stat='정상', cls='var(--ok)';
+  if(d.bad>d.back){stat='불량 수량 > 회수 수량'; cls='var(--red)';}
+  else if(d.back>d.setQ){stat='회수 > 설치 확인'; cls='var(--red)';}
+  else if(d.lost>0){stat='분실·미회수 확인'; cls='var(--warn)';}
+  else if(d.bad>0){stat='불량 회수 처리'; cls='var(--warn)';}
+  $('dStat').textContent=stat; $('dStat').style.color=cls;
+  mkChart('cDefect',{type:'doughnut',data:{labels:['정상','프레임','원단·커버','연결부','바닥재','기타','분실'],
+    datasets:[{data:[d.ok,d.parts.frame,d.parts.cover,d.parts.joint,d.parts.floor,d.parts.etc,d.lost],backgroundColor:[CHART_COLORS.navy,CHART_COLORS.red,CHART_COLORS.amber,'#e0b56b',CHART_COLORS.blue,CHART_COLORS.gray,'#dbe4ee']}]},
+    options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{position:'right'}}}});
+}
+function saveDefect(){
+  const d=defectVals();
+  if(!d.setQ){ alert('설치 수량을 입력하세요.'); return; }
+  const fac = $('selFac').value!=='' ? facilities[+$('selFac').value] : null;
+  const l=safeGet(LS_DEF)||[];
+  l.unshift({t:new Date().toLocaleString('ko-KR'), fac:fac?fac.gu+' '+fac.name:'직접 입력', ...d});
+  safeSet(LS_DEF,l.slice(0,200)); renderDefTbl();
+}
+function renderDefTbl(){
+  const l=safeGet(LS_DEF)||[];
+  $('defTbl').innerHTML='<tr><th>점검시각</th><th>시설</th><th class="num">설치</th><th class="num">회수</th><th class="num">정상</th><th class="num">불량</th><th class="num">분실</th><th></th></tr>'+
+   (l.length? l.map((x,i)=>`<tr><td>${esc(x.t)}</td><td>${esc(x.fac)}</td><td class="num">${fmt(x.setQ)}</td><td class="num">${fmt(x.back)}</td><td class="num">${fmt(x.ok)}</td><td class="num">${fmt(x.bad)}</td><td class="num">${fmt(x.lost)}</td><td><button class="btn sub small" style="margin:0" onclick="delDefect(${i})">삭제</button></td></tr>`).join('') : '<tr><td colspan="8" class="hint">저장된 점검 기록이 없습니다.</td></tr>');
+}
+function delDefect(i){ const l=safeGet(LS_DEF)||[]; l.splice(i,1); safeSet(LS_DEF,l); renderDefTbl(); }
+function exportDefect(){
+  const l=safeGet(LS_DEF)||[]; if(!l.length){ alert('저장된 점검 기록이 없습니다.'); return; }
+  const lines=[['점검시각','시설','설치','회수','정상','프레임','원단커버','연결부','바닥재','기타','불량합계','분실'].join(',')].concat(
+    l.map(x=>[`"${x.t}"`,`"${String(x.fac).replace(/"/g,'""')}"`,x.setQ,x.back,x.ok,x.parts.frame,x.parts.cover,x.parts.joint,x.parts.floor,x.parts.etc,x.bad,x.lost].join(',')));
+  download('쉘터_철수점검.csv','﻿'+lines.join('\n'),'text/csv;charset=utf-8');
 }
 
 /* ---------- 시작 ---------- */
