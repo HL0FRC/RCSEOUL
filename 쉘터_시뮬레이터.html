@@ -1,0 +1,858 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<meta http-equiv="Pragma" content="no-cache">
+<meta http-equiv="Expires" content="0">
+<title>서울 구호쉘터 설치·수용 시뮬레이터 v1.0</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;700;900&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<style>
+:root{
+  --ink:#1f2a37; --ink2:#334155; --navy:#1e3a5f; --muted:#5b6778;
+  --line:#d5dbe3; --bg:#f3f5f8; --card:#ffffff; --accent:#1e4f8a;
+  --red:#b42318; --redbg:#fdecea; --ok:#1d6b3a; --okbg:#e6f4ea; --warn:#8a5a00; --warnbg:#fff4d6;
+  --pale:#eaf1f8;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{font-size:14px}
+body{font-family:'Noto Sans KR',sans-serif;color:var(--ink);background:var(--bg);line-height:1.5;font-size:1rem}
+a{color:var(--accent)}
+.nav{background:var(--navy);color:#fff;width:100%}
+.nav-inner{max-width:1100px;margin:0 auto;padding:10px 12px;display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.nav h1{font-size:1.05rem;font-weight:700}
+.nav .ver{font-size:.8rem;background:#fff;color:var(--navy);border-radius:10px;padding:1px 8px;font-weight:700;margin-left:6px}
+.viewtoggle{display:flex;border:1px solid #9fb3cc;border-radius:6px;overflow:hidden}
+.viewtoggle button{background:transparent;color:#fff;border:0;padding:4px 10px;font:inherit;font-size:.85rem;cursor:pointer}
+.viewtoggle button.on{background:#fff;color:var(--navy);font-weight:700}
+.wrap{max-width:1100px;margin:0 auto;padding:8px 12px}
+body.force-mobile .wrap,body.force-mobile .nav-inner{max-width:480px}
+.grid{display:grid;grid-template-columns:1fr;gap:8px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:12px;margin-bottom:8px}
+.card h2{font-size:1rem;color:var(--navy);margin-bottom:6px;display:flex;align-items:center;gap:6px}
+.card h2 .n{background:var(--pale);color:var(--navy);border-radius:50%;width:22px;height:22px;display:inline-flex;align-items:center;justify-content:center;font-size:.8rem}
+.card h3{font-size:.93rem;color:var(--ink2);margin:8px 0 4px}
+.hint{font-size:.86rem;color:var(--muted)}
+label{display:block;font-size:.88rem;color:var(--ink2);margin-top:6px}
+input,select{width:100%;font:inherit;font-size:1rem;color:var(--ink);border:1px solid var(--line);border-radius:6px;padding:6px 8px;background:#fff}
+input[type=file]{padding:4px}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.row3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px}
+.btn{display:inline-block;font:inherit;font-size:.92rem;border:1px solid var(--accent);background:var(--accent);color:#fff;border-radius:6px;padding:6px 12px;cursor:pointer;margin:6px 4px 0 0}
+.btn.sub{background:#fff;color:var(--accent)}
+.btn.small{padding:3px 8px;font-size:.82rem}
+.kpis{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.kpi{background:var(--pale);border-radius:6px;padding:8px}
+.kpi .k{font-size:.8rem;color:var(--muted)}
+.kpi .v{font-size:1.35rem;font-weight:700;color:var(--navy)}
+.kpi .u{font-size:.8rem;color:var(--ink2)}
+.badge{display:inline-block;font-size:.78rem;font-weight:700;border-radius:10px;padding:1px 8px}
+.b-prov{background:var(--warnbg);color:var(--warn)}
+.b-draw{background:var(--okbg);color:var(--ok)}
+.b-no{background:var(--redbg);color:var(--red)}
+table{width:100%;border-collapse:collapse;font-size:.86rem}
+th,td{border:1px solid var(--line);padding:3px 6px;text-align:left;white-space:nowrap}
+th{background:var(--pale);color:var(--navy);font-weight:700}
+td.num,th.num{text-align:right}
+.tblwrap{overflow-x:auto;max-height:420px;overflow-y:auto}
+.chartbox{position:relative;height:240px}
+.svgbox{border:1px solid var(--line);border-radius:6px;background:#fbfcfd;overflow:auto}
+.legend{display:flex;flex-wrap:wrap;gap:8px;font-size:.8rem;color:var(--ink2);margin-top:4px}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:2px;margin-right:3px;vertical-align:-2px;border:1px solid #889}
+.warnlist{font-size:.86rem;color:var(--ink2);padding-left:18px}
+.warnlist li{margin:2px 0}
+.tabs{display:flex;gap:4px;flex-wrap:wrap;margin-bottom:6px}
+.tabs button{font:inherit;font-size:.9rem;border:1px solid var(--line);background:#fff;color:var(--ink2);padding:5px 10px;border-radius:6px;cursor:pointer}
+.tabs button.on{background:var(--navy);color:#fff;border-color:var(--navy);font-weight:700}
+.pane{display:none}.pane.on{display:block}
+.foot{font-size:.8rem;color:var(--muted);text-align:center;padding:8px}
+details summary{cursor:pointer;color:var(--navy);font-weight:500;font-size:.9rem}
+@media (min-width:768px){
+  html{font-size:16px}
+  body:not(.force-mobile) .grid{grid-template-columns:400px 1fr}
+  body:not(.force-mobile) .kpis{grid-template-columns:repeat(4,1fr)}
+  .chartbox{height:280px}
+}
+</style>
+</head>
+<body class="force-mobile">
+<div class="nav"><div class="nav-inner">
+  <h1>서울 구호쉘터 설치·수용 시뮬레이터 <span class="ver" id="verTag">v1.0</span></h1>
+  <div class="viewtoggle"><button id="vMobile" class="on" onclick="setView('m')">모바일</button><button id="vPc" onclick="setView('p')">PC</button></div>
+</div></div>
+
+<div class="wrap">
+  <div class="tabs">
+    <button class="on" data-pane="pSim" onclick="showPane(this)">시설 시뮬레이션</button>
+    <button data-pane="pGu" onclick="showPane(this)">자치구·서울 집계</button>
+    <button data-pane="pData" onclick="showPane(this)">대피소 자료 등록</button>
+    <button data-pane="pRule" onclick="showPane(this)">산정 기준</button>
+  </div>
+
+  <!-- ================= 시설 시뮬레이션 ================= -->
+  <div class="pane on" id="pSim">
+  <div class="grid">
+    <div>
+      <div class="card">
+        <h2><span class="n">1</span>대피소 선택</h2>
+        <label>자치구</label>
+        <select id="selGu" onchange="fillFacilities()"></select>
+        <label>대피소(실내구호소)</label>
+        <select id="selFac" onchange="loadFacility()"></select>
+        <div class="hint" id="facInfo" style="margin-top:4px"></div>
+        <div class="row2">
+          <div><label>공식 면적(㎡)</label><input id="offArea" type="number" min="0" step="1" oninput="run()"></div>
+          <div><label>공식 수용인원(명)</label><input id="offCap" type="number" min="0" step="1" oninput="run()"></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2><span class="n">2</span>실내 치수·사용불가 면적</h2>
+        <div class="row2">
+          <div><label>실내 가로(m) <span class="hint">주출입구 쪽 벽</span></label><input id="W" type="number" min="0" step="0.1" oninput="run()"></div>
+          <div><label>실내 세로(m)</label><input id="D" type="number" min="0" step="0.1" oninput="run()"></div>
+        </div>
+        <label><input type="checkbox" id="estDim" style="width:auto" onchange="run()"> 치수 미확인 → 공식 면적으로 추정(잠정 산정)</label>
+        <div class="row2">
+          <div><label>추정 가로:세로 비율</label><input id="ratio" type="number" min="1" max="4" step="0.1" value="1.5" oninput="run()"></div>
+          <div><label>면적 중 실내 바닥 비율(%)</label><input id="floorPct" type="number" min="10" max="100" step="5" value="100" oninput="run()"></div>
+        </div>
+        <label>무대·기둥·고정관람석 등 사용불가(㎡) <span class="hint">안쪽 벽에 배치로 가정</span></label>
+        <input id="unusable" type="number" min="0" step="1" value="0" oninput="run()">
+      </div>
+
+      <div class="card">
+        <h2><span class="n">3</span>출입구·화장실·냉난방 여건</h2>
+        <div class="row2">
+          <div><label>비상 출입구 수</label><input id="emExits" type="number" min="0" step="1" value="2" oninput="run()"></div>
+          <div><label>비상구 전면 확보(㎡/개소)</label><input id="emClear" type="number" min="0" step="0.5" value="6" oninput="run()"></div>
+        </div>
+        <label>화장실·세면장 위치</label>
+        <select id="toilet" onchange="run()">
+          <option value="out">실외(복도·별동) — 주출입구로 이동</option>
+          <option value="side">실내 측벽 쪽 — 측면 연결 통로 필요</option>
+          <option value="back">실내 안쪽 벽 — 주 통로로 연결</option>
+        </select>
+        <div class="row2">
+          <div><label>화장실 연결 통로 폭(m)</label><input id="toiletW" type="number" min="0" step="0.1" value="1.5" oninput="run()"></div>
+          <div><label>냉난방기 위치</label>
+            <select id="hvac" onchange="run()">
+              <option value="none">없음/천장 매립(영향 적음)</option>
+              <option value="side">측벽 벽걸이·스탠드</option>
+              <option value="back">안쪽 벽 스탠드·송풍구</option>
+            </select></div>
+        </div>
+        <label>냉난방 직풍·점검 이격(m)</label>
+        <input id="hvacGap" type="number" min="0" step="0.1" value="1.5" oninput="run()">
+      </div>
+
+      <div class="card">
+        <h2><span class="n">4</span>쉘터 배치 조건</h2>
+        <div class="hint">쉘터 2.4m × 2.4m (5.76㎡). 통로 폭은 현장 소방·피난 동선 확인 후 확정.</div>
+        <label>배치 방식</label>
+        <select id="layout" onchange="run()">
+          <option value="b2b">등맞댐 2열 (출입구는 각각 통로 방향)</option>
+          <option value="single">단일열 (모든 출입구 한 방향)</option>
+        </select>
+        <div class="row2">
+          <div><label>쉘터 간 간격(m)</label><input id="gap" type="number" min="0" step="0.1" value="0.5" oninput="run()"></div>
+          <div><label>줄 사이 통로(m)</label><input id="rowAisle" type="number" min="0" step="0.1" value="1.2" oninput="run()"></div>
+        </div>
+        <div class="row2">
+          <div><label>주 통로 폭(m)</label><input id="mainAisle" type="number" min="0" step="0.1" value="1.8" oninput="run()"></div>
+          <div><label>주 통로 개수(세로 방향)</label><input id="mainN" type="number" min="0" max="5" step="1" value="1" oninput="run()"></div>
+        </div>
+        <div class="row2">
+          <div><label>벽 이격·외곽 통로(m)</label><input id="wallGap" type="number" min="0" step="0.1" value="1.0" oninput="run()"></div>
+          <div><label>쉘터 출입구 개방공간(m)</label><input id="doorClear" type="number" min="0" step="0.1" value="1.0" oninput="run()"></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2><span class="n">5</span>운영공간·구호품 적재</h2>
+        <div class="hint">주출입구 쪽 벽을 따라 띠 형태로 배치한다고 가정합니다.</div>
+        <div class="row2">
+          <div><label>접수·등록(㎡)</label><input id="aReg" type="number" min="0" step="1" value="12" oninput="run()"></div>
+          <div><label>대기공간(㎡)</label><input id="aWait" type="number" min="0" step="1" value="15" oninput="run()"></div>
+        </div>
+        <div class="row2">
+          <div><label>운영본부·응급(㎡)</label><input id="aOps" type="number" min="0" step="1" value="12" oninput="run()"></div>
+          <div><label>주출입구 주변 확보(㎡)</label><input id="aEntr" type="number" min="0" step="1" value="10" oninput="run()"></div>
+        </div>
+        <h3>구호품 팔레트 수 (1.1m×1.1m, 작업여유 50% 가산)</h3>
+        <div class="row3">
+          <div><label>생수</label><input id="pWater" type="number" min="0" step="1" value="2" oninput="run()"></div>
+          <div><label>식량</label><input id="pFood" type="number" min="0" step="1" value="2" oninput="run()"></div>
+          <div><label>모포</label><input id="pBlanket" type="number" min="0" step="1" value="2" oninput="run()"></div>
+        </div>
+        <div class="row3">
+          <div><label>위생용품</label><input id="pHyg" type="number" min="0" step="1" value="1" oninput="run()"></div>
+          <div><label>응급구호세트</label><input id="pKit" type="number" min="0" step="1" value="2" oninput="run()"></div>
+          <div><label>기타</label><input id="pEtc" type="number" min="0" step="1" value="0" oninput="run()"></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2><span class="n">6</span>수용인원 시나리오</h2>
+        <div class="row2">
+          <div><label>쉘터당 적용 인원</label>
+            <select id="perShelter" onchange="run()">
+              <option value="1">1명</option><option value="2">2명</option><option value="3">3명</option>
+              <option value="4" selected>4명</option><option value="5">5명</option><option value="6">6명</option>
+            </select></div>
+          <div><label>현장 검증 여부</label>
+            <select id="verified" onchange="run()">
+              <option value="0">미검증</option><option value="1">도면 산정 완료</option><option value="2">현장 검증 완료</option>
+            </select></div>
+        </div>
+        <button class="btn" onclick="saveScenario()">시나리오 저장</button>
+        <button class="btn sub" onclick="resetConditions()">조건 초기화</button>
+      </div>
+    </div>
+
+    <div>
+      <div class="card">
+        <h2>산정 결과 <span id="status" class="badge b-prov">잠정 산정</span></h2>
+        <div class="kpis">
+          <div class="kpi"><div class="k">설치 가능 쉘터</div><div class="v" id="kShel">-</div><div class="u">개 (행·열 배치)</div></div>
+          <div class="kpi"><div class="k">최대 대피인원(쉘터 기준)</div><div class="v" id="kCap">-</div><div class="u" id="kCapU">명</div></div>
+          <div class="kpi"><div class="k">공식 등록 수용인원</div><div class="v" id="kOff">-</div><div class="u">명</div></div>
+          <div class="kpi"><div class="k">개략 면적식 대수</div><div class="v" id="kRough">-</div><div class="u">개 (참고)</div></div>
+        </div>
+        <ul class="warnlist" id="warns" style="margin-top:6px"></ul>
+      </div>
+
+      <div class="card">
+        <h2>쉘터 배치도</h2>
+        <div class="svgbox" id="svgBox"></div>
+        <div class="legend">
+          <span><i style="background:#cfe0f3"></i>쉘터(▲출입구 방향)</span>
+          <span><i style="background:#fde9c8"></i>운영·구호품</span>
+          <span><i style="background:#e5e7eb"></i>사용불가</span>
+          <span><i style="background:#dff3e6"></i>화장실 통로</span>
+          <span><i style="background:#fbe3e3"></i>냉난방 이격</span>
+          <span><i style="background:#fff"></i>통로</span>
+        </div>
+        <table style="margin-top:6px" id="detailTbl"></table>
+      </div>
+
+      <div class="card">
+        <h2>수용인원 비교</h2>
+        <div class="chartbox"><canvas id="cCap"></canvas></div>
+      </div>
+      <div class="card">
+        <h2>면적 구성</h2>
+        <div class="chartbox"><canvas id="cArea"></canvas></div>
+      </div>
+      <div class="card">
+        <h2>통로 폭 민감도 (줄 사이 통로 변화)</h2>
+        <div class="chartbox"><canvas id="cSens"></canvas></div>
+        <div class="hint">다른 조건은 고정하고 줄 사이 통로 폭만 바꿨을 때의 설치 가능 쉘터 수입니다.</div>
+      </div>
+
+      <div class="card">
+        <h2>저장된 시나리오</h2>
+        <div class="tblwrap"><table id="scnTbl"></table></div>
+        <button class="btn sub small" onclick="exportScenarios()">JSON 내보내기</button>
+        <button class="btn sub small" onclick="clearScenarios()">전체 삭제</button>
+        <div class="hint">이 기기 브라우저에만 저장됩니다.</div>
+      </div>
+    </div>
+  </div>
+  </div>
+
+  <!-- ================= 자치구·서울 집계 ================= -->
+  <div class="pane" id="pGu">
+    <div class="card">
+      <h2>일괄 시뮬레이션</h2>
+      <div class="hint">등록된 대피소 전체에 「시설 시뮬레이션」 탭의 현재 조건(통로·운영공간·인원 등)을 동일하게 적용합니다. 실내 치수가 없는 시설은 공식 면적으로 치수를 추정하므로 결과는 모두 <b>잠정 산정</b>입니다. 확정값과 합산하지 마세요.</div>
+      <label>대상</label>
+      <select id="aggGu"></select>
+      <button class="btn" onclick="runAggregate()">집계 실행</button>
+      <div class="kpis" style="margin-top:8px">
+        <div class="kpi"><div class="k">대상 시설</div><div class="v" id="aN">-</div><div class="u">개소</div></div>
+        <div class="kpi"><div class="k">쉘터 설치 가능 총수</div><div class="v" id="aS">-</div><div class="u">개 (잠정)</div></div>
+        <div class="kpi"><div class="k">쉘터 기준 수용인원</div><div class="v" id="aC">-</div><div class="u">명 (잠정)</div></div>
+        <div class="kpi"><div class="k">공식 등록 수용인원</div><div class="v" id="aO">-</div><div class="u">명</div></div>
+      </div>
+    </div>
+    <div class="card">
+      <h2 id="aggChartTitle">집계 그래프</h2>
+      <div class="chartbox" style="height:340px"><canvas id="cAgg"></canvas></div>
+    </div>
+    <div class="card">
+      <h2>집계표</h2>
+      <div class="tblwrap"><table id="aggTbl"></table></div>
+      <button class="btn sub small" onclick="exportAggCsv()">CSV 내보내기</button>
+    </div>
+  </div>
+
+  <!-- ================= 자료 등록 ================= -->
+  <div class="pane" id="pData">
+    <div class="card">
+      <h2>공식 대피소 자료 불러오기</h2>
+      <div class="hint">서울 열린데이터광장·공공데이터포털에서 받은 「이재민 임시주거시설」 CSV/엑셀 파일을 올리면 시설명·주소(자치구)·면적·수용인원 열을 자동으로 찾아 등록합니다. 한글 깨짐(EUC-KR)도 자동 처리합니다.</div>
+      <div style="margin-top:6px">
+        <a href="https://data.seoul.go.kr/dataList/OA-21068/S/1/datasetView.do" target="_blank" rel="noopener">서울시 이재민임시주거시설 데이터</a> ·
+        <a href="https://data.seoul.go.kr/dataList/OA-21064/S/1/datasetView.do" target="_blank" rel="noopener">지진겸용</a> ·
+        <a href="https://www.data.go.kr/data/15077956/openapi.do" target="_blank" rel="noopener">행정안전부 지정 통계</a>
+      </div>
+      <label>파일 선택 (.csv, .xlsx, .xls)</label>
+      <input type="file" id="fileIn" accept=".csv,.xlsx,.xls" onchange="importFile(event)">
+      <label><input type="checkbox" id="appendMode" style="width:auto"> 기존 목록에 추가 (해제 시 교체)</label>
+      <div class="hint" id="importMsg" style="margin-top:4px"></div>
+    </div>
+    <div class="card">
+      <h2>시설 직접 등록</h2>
+      <div class="row2">
+        <div><label>자치구</label><select id="mGu"></select></div>
+        <div><label>시설명</label><input id="mName" placeholder="예: ○○중학교 체육관"></div>
+      </div>
+      <label>주소</label><input id="mAddr">
+      <div class="row2">
+        <div><label>공식 면적(㎡)</label><input id="mArea" type="number" min="0"></div>
+        <div><label>공식 수용인원(명)</label><input id="mCap" type="number" min="0"></div>
+      </div>
+      <div class="row2">
+        <div><label>실내 가로(m) <span class="hint">선택</span></label><input id="mW" type="number" min="0" step="0.1"></div>
+        <div><label>실내 세로(m) <span class="hint">선택</span></label><input id="mD" type="number" min="0" step="0.1"></div>
+      </div>
+      <button class="btn" onclick="addManual()">등록</button>
+    </div>
+    <div class="card">
+      <h2>등록된 대피소 <span class="hint" id="facCount"></span></h2>
+      <div class="tblwrap"><table id="facTbl"></table></div>
+      <button class="btn sub small" onclick="clearFacilities()">목록 초기화(예시만 남김)</button>
+    </div>
+  </div>
+
+  <!-- ================= 기준 ================= -->
+  <div class="pane" id="pRule">
+    <div class="card">
+      <h2>산정 기준 요약 (조사 기준서 반영)</h2>
+      <table>
+        <tr><th>항목</th><th>시뮬레이터 적용</th></tr>
+        <tr><td>쉘터 규격</td><td>2.4m × 2.4m = 5.76㎡ (약 1.74평)</td></tr>
+        <tr><td>① 설치 대수</td><td>면적 나눗셈이 아닌 행·열 배치로 계산 (간격·줄 통로·주 통로 반영)</td></tr>
+        <tr><td>② 여분공간</td><td>접수·대기·운영·출입구 주변·구호품 적재를 주출입구 쪽 띠로 분리</td></tr>
+        <tr><td>③ 출입구·화장실</td><td>비상구 전면 확보, 화장실 위치별 연결 통로 차감, 출입구 방향 표시</td></tr>
+        <tr><td>④ 냉난방·바람</td><td>설비 벽면에서 직풍·점검 이격 띠 제외</td></tr>
+        <tr><td>⑤ 설치·철거 순서</td><td>배치도 번호: 안쪽부터 설치(1→), 철거는 출입구 쪽부터 역순 권장</td></tr>
+        <tr><td>⑥ 협동·분업</td><td>현장 총괄·설치·구호물품·접수·시설동선·철거 6개 조 운영(기준서 3.6)</td></tr>
+      </table>
+      <h3>수용인원 표시 구분</h3>
+      <ul class="warnlist">
+        <li>지자체 공식 등록 수용인원 / 쉘터 배치 기준 이론 수용인원 / 현장 검증 실제 운영 수용인원을 구분 표시</li>
+        <li>쉘터당 인원(2명·4명 등)은 시나리오 값이며 제품 내부 사용면적 확인 후 확정</li>
+        <li>1인당 2.6㎡(응급기)·3.6㎡(복구기)는 비교 참고치이며 쉘터 면적과 같은 개념이 아님</li>
+      </ul>
+      <h3>신뢰도 상태</h3>
+      <ul class="warnlist">
+        <li><span class="badge b-no">산정 불가</span> 치수·면적 정보 없음</li>
+        <li><span class="badge b-prov">잠정 산정</span> 공식 면적으로 치수를 추정했거나 도면 미확인</li>
+        <li><span class="badge b-draw">도면 산정</span> 실측·도면 치수 입력 + 도면 검토 완료 선택</li>
+        <li><span class="badge b-draw">현장 검증</span> 현장 설치 시험·확인 완료 선택</li>
+      </ul>
+      <h3>배치 계산 가정</h3>
+      <ul class="warnlist">
+        <li>운영공간·구호품은 주출입구 벽을 따라 띠로 배치, 띠 깊이 = 면적 ÷ 실내 가로</li>
+        <li>사용불가 면적은 안쪽 벽 띠로 가정 (실제 위치가 다르면 도면 기준으로 재검토)</li>
+        <li>주 통로는 출입구에서 안쪽까지 세로 방향, 구역을 나눈 뒤 각 구역에서 열 수 계산</li>
+        <li>등맞댐 2열: 쉘터 두 줄 등을 맞대고 양쪽 통로로 출입, 통로 폭 = max(줄 통로, 출입구 개방공간)</li>
+        <li>구호품 면적 = 팔레트 수 × 1.21㎡ × 1.5 (하역·검수·분배 작업 여유)</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="foot">서울 구호쉘터 설치·수용 시뮬레이터 <b id="verFoot">v1.0</b> · 결과는 계획 검토용이며 현장 확인 전 확정값이 아닙니다.</div>
+</div>
+
+<script>
+const VERSION = 'v1.0';
+const SH = 2.4;               // 쉘터 한 변(m)
+const SH_AREA = SH * SH;      // 5.76㎡
+const PALLET = 1.21, PALLET_MARGIN = 1.5;
+const GUS = ['종로구','중구','용산구','성동구','광진구','동대문구','중랑구','성북구','강북구','도봉구','노원구','은평구','서대문구','마포구','양천구','강서구','구로구','금천구','영등포구','동작구','관악구','서초구','강남구','송파구','강동구'];
+const LS_FAC = 'shelterSim_fac_v1', LS_SCN = 'shelterSim_scn_v1';
+// 예시 시설(가상) — 공식자료가 아님
+const DEMO = [
+  {gu:'강남구', name:'[예시] 가상 체육관 A (30×20m)', addr:'예시 데이터', area:600, cap:0, W:30, D:20, demo:true},
+  {gu:'강남구', name:'[예시] 가상 강당 B (면적만)', addr:'예시 데이터', area:850, cap:0, W:null, D:null, demo:true}
+];
+let facilities = [];
+let charts = {};
+let lastResult = null, aggRows = [];
+
+function $(id){return document.getElementById(id);}
+function num(id){const v=parseFloat($(id).value);return isNaN(v)?0:v;}
+function fmt(n){return (n==null||isNaN(n))?'-':Math.round(n).toLocaleString('ko-KR');}
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+
+function safeGet(k){try{return JSON.parse(localStorage.getItem(k)||'null');}catch(e){return null;}}
+function safeSet(k,v){try{localStorage.setItem(k,JSON.stringify(v));return true;}catch(e){return false;}}
+
+/* ---------- 화면 ---------- */
+function setView(m){
+  document.body.classList.toggle('force-mobile', m==='m');
+  $('vMobile').classList.toggle('on', m==='m');
+  $('vPc').classList.toggle('on', m==='p');
+  Object.values(charts).forEach(c=>c&&c.resize());
+}
+function showPane(btn){
+  document.querySelectorAll('.tabs button').forEach(b=>b.classList.remove('on'));
+  btn.classList.add('on');
+  document.querySelectorAll('.pane').forEach(p=>p.classList.remove('on'));
+  $(btn.dataset.pane).classList.add('on');
+  if(btn.dataset.pane==='pData') renderFacTable();
+  Object.values(charts).forEach(c=>c&&c.resize());
+}
+
+/* ---------- 시설 목록 ---------- */
+function loadFacilities(){
+  const saved = safeGet(LS_FAC);
+  facilities = Array.isArray(saved) && saved.length ? saved : DEMO.slice();
+}
+function persistFacilities(){ if(!safeSet(LS_FAC, facilities)) $('importMsg').textContent='브라우저 저장공간이 부족해 목록이 이 화면에서만 유지됩니다.'; }
+function guOptions(sel, withAll){
+  sel.innerHTML = (withAll?'<option value="__ALL">서울시 전체(25개 구)</option>':'') + GUS.map(g=>{
+    const n = facilities.filter(f=>f.gu===g).length;
+    return `<option value="${g}">${g} (${n})</option>`;}).join('');
+}
+function refreshGuSelects(){
+  const cur = $('selGu').value, curA = $('aggGu').value;
+  guOptions($('selGu'), false); guOptions($('aggGu'), true); guOptions($('mGu'), false);
+  if(cur) $('selGu').value = cur;
+  if(curA) $('aggGu').value = curA;
+}
+function fillFacilities(){
+  const gu = $('selGu').value;
+  const list = facilities.map((f,i)=>({f,i})).filter(x=>x.f.gu===gu);
+  $('selFac').innerHTML = '<option value="">— 직접 입력 / 선택 안 함 —</option>' + list.map(x=>`<option value="${x.i}">${esc(x.f.name)}</option>`).join('');
+  if(list.length){ $('selFac').value = String(list[0].i); }
+  loadFacility();
+}
+function loadFacility(){
+  const v = $('selFac').value;
+  if(v===''){ $('facInfo').textContent='시설 없이 치수를 직접 입력해 시뮬레이션합니다.'; run(); return; }
+  const f = facilities[+v];
+  $('facInfo').innerHTML = `${esc(f.addr||'')}${f.demo?' <span class="badge b-prov">가상 예시</span>':''}`;
+  $('offArea').value = f.area||'';
+  $('offCap').value = f.cap||'';
+  $('W').value = f.W||''; $('D').value = f.D||'';
+  $('estDim').checked = !(f.W && f.D);
+  run();
+}
+function renderFacTable(){
+  $('facCount').textContent = `(${facilities.length}개소)`;
+  const rows = facilities.slice(0,2000).map((f,i)=>`<tr><td>${esc(f.gu)}</td><td>${esc(f.name)}</td><td class="num">${fmt(f.area)}</td><td class="num">${fmt(f.cap)}</td><td class="num">${f.W&&f.D?f.W+'×'+f.D:'-'}</td><td><button class="btn sub small" style="margin:0" onclick="delFac(${i})">삭제</button></td></tr>`).join('');
+  $('facTbl').innerHTML = '<tr><th>자치구</th><th>시설명</th><th class="num">면적㎡</th><th class="num">공식인원</th><th class="num">가로×세로</th><th></th></tr>'+rows + (facilities.length>2000?`<tr><td colspan="6">… 외 ${facilities.length-2000}개</td></tr>`:'');
+}
+function delFac(i){ facilities.splice(i,1); persistFacilities(); renderFacTable(); refreshGuSelects(); fillFacilities(); }
+function clearFacilities(){ if(!confirm('등록된 목록을 지우고 예시 시설만 남길까요?')) return; facilities = DEMO.slice(); persistFacilities(); renderFacTable(); refreshGuSelects(); fillFacilities(); }
+function addManual(){
+  const name = $('mName').value.trim();
+  if(!name){ alert('시설명을 입력하세요.'); return; }
+  const W=parseFloat($('mW').value), D=parseFloat($('mD').value);
+  facilities.push({gu:$('mGu').value, name, addr:$('mAddr').value.trim(), area:parseFloat($('mArea').value)||0, cap:parseFloat($('mCap').value)||0, W:isNaN(W)?null:W, D:isNaN(D)?null:D});
+  persistFacilities(); renderFacTable(); refreshGuSelects();
+  ['mName','mAddr','mArea','mCap','mW','mD'].forEach(id=>$(id).value='');
+  alert('등록했습니다.');
+}
+
+/* ---------- 파일 가져오기 ---------- */
+function findCol(headers, pats, excl){
+  for(const p of pats){
+    const i = headers.findIndex(h=>p.test(h) && !(excl && excl.test(h)));
+    if(i>=0) return i;
+  }
+  return -1;
+}
+function guFrom(text){
+  if(!text) return null;
+  const s = String(text);
+  for(const g of GUS){ if(s.includes(g)) return g; }
+  if(/^\s*중\s*$/.test(s)) return '중구';
+  return null;
+}
+function toNum(v){ if(v==null) return 0; const n=parseFloat(String(v).replace(/[^0-9.\-]/g,'')); return isNaN(n)?0:n; }
+function importFile(ev){
+  const file = ev.target.files[0]; if(!file) return;
+  const msg = $('importMsg'); msg.textContent='읽는 중…';
+  const reader = new FileReader();
+  reader.onload = e=>{
+    try{
+      const buf = new Uint8Array(e.target.result);
+      let wb;
+      if(/\.csv$/i.test(file.name)){
+        let text = new TextDecoder('utf-8').decode(buf);
+        if(text.includes('�')){ try{ text = new TextDecoder('euc-kr').decode(buf); }catch(x){} }
+        wb = XLSX.read(text, {type:'string'});
+      } else {
+        wb = XLSX.read(buf, {type:'array'});
+      }
+      const ws = wb.Sheets[wb.SheetNames[0]];
+      const rows = XLSX.utils.sheet_to_json(ws, {header:1, defval:''});
+      // 헤더 행 찾기(상위 10행 중 '시설' 또는 '명' 포함)
+      let hi = rows.slice(0,10).findIndex(r=>r.some(c=>/시설명|시설 명|명칭|대피소명|시설이름|쉼터명/.test(String(c))));
+      if(hi<0) hi = 0;
+      const H = rows[hi].map(h=>String(h).replace(/\s/g,''));
+      const iName = findCol(H,[/시설명/,/대피소명/,/명칭/,/시설이름/,/쉼터명/]);
+      const iGu = findCol(H,[/^자치구/,/시군구/,/^구$/,/구명/,/관할구/]);
+      const iAddr = findCol(H,[/도로명주소/,/소재지/,/주소/]);
+      const iArea = findCol(H,[/수용가능면적/,/시설면적/,/면적/]);
+      const iCap = findCol(H,[/수용가능인원/,/수용인원/,/수용능력/,/인원/],/면적/);
+      if(iName<0){ msg.textContent='시설명 열을 찾지 못했습니다. 첫 행에 「시설명」 제목이 있는지 확인하세요.'; return; }
+      const out=[]; let skipped=0;
+      for(let r=hi+1;r<rows.length;r++){
+        const row = rows[r]; const name = String(row[iName]||'').trim();
+        if(!name){continue;}
+        const gu = guFrom(iGu>=0?row[iGu]:'') || guFrom(iAddr>=0?row[iAddr]:'');
+        if(!gu){ skipped++; continue; }
+        out.push({gu, name, addr: iAddr>=0?String(row[iAddr]):'', area: iArea>=0?toNum(row[iArea]):0, cap: iCap>=0?toNum(row[iCap]):0, W:null, D:null});
+      }
+      if(!out.length){ msg.textContent='서울 25개 자치구로 확인되는 시설이 없습니다.'; return; }
+      facilities = $('appendMode').checked ? facilities.concat(out) : DEMO.slice().concat(out);
+      persistFacilities(); refreshGuSelects(); fillFacilities(); renderFacTable();
+      msg.innerHTML = `<b>${out.length.toLocaleString()}개</b> 시설 등록 완료` + (skipped?` · 서울 외/자치구 미확인 ${skipped}건 제외`:'') +
+        `<br>인식한 열: 시설명[${H[iName]}] · 자치구[${iGu>=0?H[iGu]:(iAddr>=0?'주소에서 추출':'없음')}] · 면적[${iArea>=0?H[iArea]:'없음'}] · 수용인원[${iCap>=0?H[iCap]:'없음'}]`;
+    }catch(err){ console.error(err); msg.textContent='파일을 읽지 못했습니다: '+err.message; }
+    ev.target.value='';
+  };
+  reader.readAsArrayBuffer(file);
+}
+
+/* ---------- 계산 엔진 ---------- */
+function readCond(){
+  return {
+    ratio:Math.max(1,num('ratio')), floorPct:Math.min(100,Math.max(10,num('floorPct')||100)),
+    unusable:num('unusable'), emExits:num('emExits'), emClear:num('emClear'),
+    toilet:$('toilet').value, toiletW:num('toiletW'), hvac:$('hvac').value, hvacGap:num('hvacGap'),
+    layout:$('layout').value, gap:num('gap'), rowAisle:num('rowAisle'), mainAisle:num('mainAisle'),
+    mainN:Math.max(0,Math.round(num('mainN'))), wallGap:num('wallGap'), doorClear:num('doorClear'),
+    aReg:num('aReg'), aWait:num('aWait'), aOps:num('aOps'), aEntr:num('aEntr'),
+    pallets:num('pWater')+num('pFood')+num('pBlanket')+num('pHyg')+num('pKit')+num('pEtc'),
+    per:parseInt($('perShelter').value,10), verified:parseInt($('verified').value,10)
+  };
+}
+// 한 시설 계산: dims {W,D,area,estimated}
+function compute(dims, c){
+  const r = {ok:false, warns:[], est:dims.estimated};
+  let W = dims.W, D = dims.D;
+  if(!(W>0 && D>0)){ r.status='산정 불가'; r.warns.push('실내 치수 또는 면적 정보가 없어 계산할 수 없습니다.'); return r; }
+  const floorA = W*D;
+  // 운영 띠(주출입구 벽)
+  const goodsA = c.pallets*PALLET*PALLET_MARGIN;
+  const emA = c.emExits*c.emClear;
+  const opsA = c.aReg + c.aWait + c.aOps + c.aEntr + goodsA;
+  const innerW = Math.max(0, W - 2*c.wallGap);
+  const frontDepth = innerW>0 ? opsA/innerW : 0;
+  const backDepth = innerW>0 ? c.unusable/innerW : 0;
+  // 측면/안쪽 띠
+  let sideStrip = 0, backStrip = 0;
+  if(c.toilet==='side') sideStrip += c.toiletW;
+  if(c.hvac==='side') sideStrip += c.hvacGap;
+  if(c.hvac==='back') backStrip += c.hvacGap;
+  // 비상구 전면 확보: 외곽 통로에서 일부 흡수, 부족분은 운영 띠에 가산
+  const emExtra = Math.max(0, emA - c.emExits*c.wallGap*2);
+  const frontDepth2 = frontDepth + (innerW>0? emExtra/innerW : 0);
+  const zx0 = c.wallGap + (c.toilet==='side'||c.hvac==='side'? 0:0);
+  const zoneW = innerW - sideStrip;
+  const zoneD = D - c.wallGap*2 - frontDepth2 - backDepth - backStrip;
+  r.geom = {W,D,frontDepth:frontDepth2, backDepth, backStrip, sideStrip, zoneW, zoneD, wallGap:c.wallGap};
+  r.areas = {floor:floorA, ops:opsA-goodsA, goods:goodsA, unusable:c.unusable, emergency:emA};
+  if(zoneW < SH || zoneD < SH){ r.status='산정 불가'; r.warns.push('운영공간·통로를 빼면 쉘터 배치 구역이 2.4m 미만입니다.'); r.shelters=0; r.ok=true; finish(r,c,dims); return r; }
+  // 주 통로로 구역 분할(세로 방향)
+  let nMain = c.mainN;
+  if(c.toilet==='back' && nMain===0){ nMain = 1; r.warns.push('화장실이 안쪽 벽에 있어 주 통로 1개를 자동 추가했습니다.'); }
+  const blocks = nMain+1;
+  const blockW = (zoneW - nMain*c.mainAisle)/blocks;
+  const colsPerBlock = blockW>=SH ? Math.floor((blockW + c.gap)/(SH + c.gap)) : 0;
+  const cols = colsPerBlock*blocks;
+  // 행 계산(세로 방향)
+  const aisle = Math.max(c.rowAisle, c.doorClear);
+  let rows = 0, rowPlan=[];  // rowPlan: [{y, dir}] dir: 'up'(출입구 쪽으로) 'down'
+  if(c.layout==='b2b'){
+    // 첫 줄은 운영 띠(앞쪽)를 향해 출입: 앞쪽 여유 = 운영 띠 앞 확보(출입구 개방공간)
+    const edge = Math.max(0, aisle - c.wallGap);
+    let y = edge; // zone 내부 좌표(앞쪽 0)
+    while(true){
+      if(y + SH > zoneD - 0.0001) break;
+      rowPlan.push({y, dir:'front'}); y += SH;
+      if(y + c.gap + SH + edge <= zoneD + 0.0001){ y += c.gap; rowPlan.push({y, dir:'back'}); y += SH + aisle; }
+      else break;
+    }
+  } else {
+    let y = 0;
+    while(y + aisle + SH <= zoneD + 0.0001){ y += aisle; rowPlan.push({y, dir:'front'}); y += SH; }
+  }
+  rows = rowPlan.length;
+  r.cols = cols; r.colsPerBlock = colsPerBlock; r.blocks = blocks; r.blockW = blockW; r.rows = rows; r.rowPlan = rowPlan; r.aisle = aisle; r.nMain = nMain;
+  r.shelters = cols*rows;
+  r.ok = true;
+  finish(r,c,dims);
+  return r;
+}
+function finish(r,c,dims){
+  const shelters = r.shelters||0;
+  r.cap = shelters*c.per;
+  r.cap2 = shelters*2; r.cap4 = shelters*4;
+  const g = r.geom||{};
+  const eff = Math.max(0,(dims.W*dims.D) - c.unusable);
+  r.effArea = eff;
+  // 개략 면적식: 배치 가능 구역 ÷ 1개당 점유면적
+  const occ = c.layout==='b2b' ? (SH+c.gap)*(SH + (c.gap + Math.max(c.rowAisle,c.doorClear))/2) : (SH+c.gap)*(SH+Math.max(c.rowAisle,c.doorClear));
+  r.rough = g.zoneW>0&&g.zoneD>0 ? Math.floor(g.zoneW*g.zoneD/occ) : 0;
+  r.areaCap26 = Math.floor(eff/2.6); r.areaCap36 = Math.floor(eff/3.6);
+  r.shelterArea = shelters*SH_AREA;
+  if(!r.status){
+    if(dims.estimated) r.status='잠정 산정';
+    else if(c.verified===2) r.status='현장 검증';
+    else if(c.verified===1) r.status='도면 산정';
+    else r.status='잠정 산정';
+  }
+  if(dims.estimated) r.warns.push('실내 치수를 공식 면적으로 추정했습니다(잠정 산정). 평면도 또는 실측 치수를 입력하세요.');
+  if(c.mainAisle < 1.2) r.warns.push('주 통로 폭이 1.2m 미만입니다. 휠체어·구호품 운반 동선을 확인하세요.');
+  if(c.emExits < 1) r.warns.push('비상 출입구가 0개입니다. 피난 동선을 확인하세요.');
+  if(c.per > 4) r.warns.push('쉘터당 5명 이상은 제품 내부 사용면적 확인이 필요합니다.');
+  if(shelters>0 && r.cap/Math.max(1,eff) > 1/2.6) r.warns.push('쉘터 기준 인원이 1인당 2.6㎡(응급기) 참고치를 초과합니다.');
+}
+function dimsFromInputs(){
+  const c = readCond();
+  let W=num('W'), D=num('D'), area=num('offArea'), estimated=false;
+  if($('estDim').checked || !(W>0&&D>0)){
+    const a = area*(c.floorPct/100);
+    if(a>0){ W = Math.sqrt(a*c.ratio); D = a/W; estimated=true; }
+  }
+  return {W:+W.toFixed(2), D:+D.toFixed(2), area, estimated};
+}
+function dimsFromFac(f, c){
+  if(f.W>0 && f.D>0) return {W:f.W, D:f.D, area:f.area, estimated:false};
+  const a=(f.area||0)*(c.floorPct/100);
+  if(a>0){ const W=Math.sqrt(a*c.ratio); return {W, D:a/W, area:f.area, estimated:true}; }
+  return {W:0,D:0,area:0,estimated:true};
+}
+
+/* ---------- 실행·표시 ---------- */
+function run(){
+  const c = readCond();
+  const dims = dimsFromInputs();
+  const r = compute(dims, c);
+  lastResult = {r, c, dims};
+  const st = $('status');
+  st.textContent = r.status;
+  st.className = 'badge ' + (r.status==='산정 불가'?'b-no':(r.status==='잠정 산정'?'b-prov':'b-draw'));
+  $('kShel').textContent = r.ok? fmt(r.shelters) : '-';
+  $('kCap').textContent = r.ok? fmt(r.cap) : '-';
+  $('kCapU').textContent = `명 (쉘터당 ${c.per}명)`;
+  $('kOff').textContent = num('offCap')>0 ? fmt(num('offCap')) : '자료 확인';
+  $('kRough').textContent = r.ok? fmt(r.rough) : '-';
+  $('warns').innerHTML = r.warns.map(w=>`<li>${esc(w)}</li>`).join('');
+  drawLayout(r, c);
+  renderDetail(r, c, dims);
+  drawCharts(r, c, dims);
+}
+function renderDetail(r,c,dims){
+  if(!r.ok){ $('detailTbl').innerHTML=''; return; }
+  const g=r.geom;
+  const rowsHtml = [
+    ['실내 가로 × 세로', `${dims.W.toFixed(1)} × ${dims.D.toFixed(1)} m (${fmt(dims.W*dims.D)}㎡)${dims.estimated?' · 추정':''}`],
+    ['쉘터 설치구역', `${Math.max(0,g.zoneW).toFixed(1)} × ${Math.max(0,g.zoneD).toFixed(1)} m`],
+    ['배치 행 × 열', r.rows!=null?`${r.rows}행 × ${r.cols}열 (구역 ${r.blocks}개, 구역당 ${r.colsPerBlock}열)`:'-'],
+    ['주 통로', `${r.nMain||0}개 × ${c.mainAisle}m (세로 방향)`],
+    ['줄 사이 통로', `${(r.aisle||0).toFixed(1)} m (줄 통로·출입구 개방공간 중 큰 값)`],
+    ['운영·구호품 띠 깊이', `${g.frontDepth.toFixed(2)} m (주출입구 쪽)`],
+    ['구호품 적재면적', `${r.areas.goods.toFixed(1)}㎡ (팔레트 ${c.pallets}개)`],
+    ['쉘터 바닥면적 합계', `${fmt(r.shelterArea)}㎡ / 유효면적 ${fmt(r.effArea)}㎡ (${r.effArea?Math.round(r.shelterArea/r.effArea*100):0}%)`],
+    ['면적 기준 참고(2.6/3.6㎡)', `${fmt(r.areaCap26)}명 / ${fmt(r.areaCap36)}명`],
+    ['쉘터 기준 2명/4명', `${fmt(r.cap2)}명 / ${fmt(r.cap4)}명`]
+  ];
+  $('detailTbl').innerHTML = rowsHtml.map(x=>`<tr><th style="width:42%">${x[0]}</th><td style="white-space:normal">${x[1]}</td></tr>`).join('');
+}
+function drawLayout(r,c){
+  const box = $('svgBox');
+  if(!r.ok || !r.geom){ box.innerHTML='<div class="hint" style="padding:12px">치수를 입력하면 배치도가 표시됩니다.</div>'; return; }
+  const g=r.geom, W=g.W, D=g.D;
+  const pad=1.2, s = 560/Math.max(W,D);  // px per m
+  const vw=(W+pad*2)*s, vh=(D+pad*2)*s;
+  const X=x=>(x+pad)*s, Y=y=>(y+pad)*s;  // y: 0=안쪽 벽(위), D=주출입구 벽(아래)
+  let h=`<svg viewBox="0 0 ${vw.toFixed(0)} ${vh.toFixed(0)}" width="100%" style="max-width:${Math.round(vw)}px;display:block;margin:auto" xmlns="http://www.w3.org/2000/svg" font-family="Noto Sans KR" >`;
+  h+=`<rect x="${X(0)}" y="${Y(0)}" width="${W*s}" height="${D*s}" fill="#fff" stroke="#334155" stroke-width="2"/>`;
+  const wg=g.wallGap;
+  // 사용불가(안쪽)
+  if(g.backDepth>0) h+=`<rect x="${X(wg)}" y="${Y(wg)}" width="${(W-2*wg)*s}" height="${g.backDepth*s}" fill="#e5e7eb" stroke="#9ca3af"/><text x="${X(W/2)}" y="${Y(wg+g.backDepth/2)+4}" font-size="11" text-anchor="middle" fill="#334155">사용불가(무대·고정시설)</text>`;
+  // 냉난방 안쪽
+  if(g.backStrip>0) h+=`<rect x="${X(wg)}" y="${Y(wg+g.backDepth)}" width="${(W-2*wg)*s}" height="${g.backStrip*s}" fill="#fbe3e3"/><text x="${X(W/2)}" y="${Y(wg+g.backDepth+g.backStrip/2)+4}" font-size="10" text-anchor="middle" fill="#7f1d1d">냉난방 이격</text>`;
+  // 측면 띠(오른쪽)
+  const zx = wg, zy = wg + g.backDepth + g.backStrip;
+  if(g.sideStrip>0){
+    let sx = W - wg - g.sideStrip;
+    if(c.toilet==='side'){ h+=`<rect x="${X(sx)}" y="${Y(zy)}" width="${c.toiletW*s}" height="${Math.max(0,g.zoneD)*s}" fill="#dff3e6"/><text x="${X(sx+c.toiletW/2)}" y="${Y(zy+g.zoneD/2)}" font-size="10" text-anchor="middle" fill="#14532d" transform="rotate(-90 ${X(sx+c.toiletW/2)} ${Y(zy+g.zoneD/2)})">화장실 연결 통로</text>`; sx += c.toiletW; }
+    if(c.hvac==='side'){ h+=`<rect x="${X(sx)}" y="${Y(zy)}" width="${c.hvacGap*s}" height="${Math.max(0,g.zoneD)*s}" fill="#fbe3e3"/><text x="${X(sx+c.hvacGap/2)}" y="${Y(zy+g.zoneD/2)}" font-size="10" text-anchor="middle" fill="#7f1d1d" transform="rotate(-90 ${X(sx+c.hvacGap/2)} ${Y(zy+g.zoneD/2)})">냉난방 이격</text>`; }
+  }
+  // 운영 띠(아래)
+  const fy = D - wg - g.frontDepth;
+  if(g.frontDepth>0) h+=`<rect x="${X(wg)}" y="${Y(fy)}" width="${(W-2*wg)*s}" height="${g.frontDepth*s}" fill="#fde9c8" stroke="#d9a441"/><text x="${X(W/2)}" y="${Y(fy+g.frontDepth/2)+4}" font-size="11" text-anchor="middle" fill="#5b3b00">접수·대기·운영·구호품 적재</text>`;
+  // 주출입구
+  h+=`<rect x="${X(W/2-1)}" y="${Y(D)-3}" width="${2*s}" height="6" fill="#1e4f8a"/><text x="${X(W/2)}" y="${Y(D)+16}" font-size="12" text-anchor="middle" fill="#1e3a5f" font-weight="700">주 출입구 ▲ (반입·하역)</text>`;
+  // 비상구
+  for(let i=0;i<c.emExits;i++){
+    const left = i%2===0, yy = D*(0.25 + 0.5*Math.floor(i/2)/Math.max(1,Math.ceil(c.emExits/2)));
+    const xx = left? X(0)-3 : X(W)-3;
+    h+=`<rect x="${xx}" y="${Y(yy)}" width="6" height="${1.2*s}" fill="#15803d"/><text x="${left?X(0)+6:X(W)-6}" y="${Y(yy)+10}" font-size="10" text-anchor="${left?'start':'end'}" fill="#15803d">비상구</text>`;
+  }
+  // 주 통로
+  if(r.rows!=null){
+    let x = zx;
+    let idx = 0; const total = r.shelters;
+    const shelterRects=[];
+    for(let b=0;b<r.blocks;b++){
+      for(let k=0;k<r.colsPerBlock;k++){
+        const cx = x + k*(SH+c.gap);
+        r.rowPlan.forEach(rp=>{
+          // rp.y: 앞쪽(출입구 쪽) 기준 → 화면 y
+          const yTop = (zy + g.zoneD) - rp.y - SH;
+          shelterRects.push({cx, yTop, dir:rp.dir, ry:rp.y});
+        });
+      }
+      x += r.blockW;
+      if(b<r.blocks-1){
+        h+=`<rect x="${X(x)}" y="${Y(zy)}" width="${c.mainAisle*s}" height="${Math.max(0,g.zoneD)*s}" fill="#f1f5f9"/><text x="${X(x+c.mainAisle/2)}" y="${Y(zy+g.zoneD/2)}" font-size="10" text-anchor="middle" fill="#475569" transform="rotate(-90 ${X(x+c.mainAisle/2)} ${Y(zy+g.zoneD/2)})">주 통로 ${c.mainAisle}m</text>`;
+        x += c.mainAisle;
+      }
+    }
+    // 설치 순서: 안쪽(위)부터
+    shelterRects.sort((a,b)=>a.yTop-b.yTop || a.cx-b.cx);
+    const showNum = s*SH > 22 && shelterRects.length<=400;
+    shelterRects.forEach((p,i)=>{
+      h+=`<rect x="${X(p.cx)}" y="${Y(p.yTop)}" width="${SH*s}" height="${SH*s}" fill="#cfe0f3" stroke="#1e4f8a" stroke-width="1"/>`;
+      const mx = X(p.cx+SH/2);
+      if(p.dir==='front') h+=`<path d="M${mx-4} ${Y(p.yTop+SH)-2} L${mx+4} ${Y(p.yTop+SH)-2} L${mx} ${Y(p.yTop+SH)+4} Z" fill="#1e3a5f"/>`;
+      else h+=`<path d="M${mx-4} ${Y(p.yTop)+2} L${mx+4} ${Y(p.yTop)+2} L${mx} ${Y(p.yTop)-4} Z" fill="#1e3a5f"/>`;
+      if(showNum) h+=`<text x="${mx}" y="${Y(p.yTop+SH/2)+4}" font-size="${Math.min(12,s*0.8)}" text-anchor="middle" fill="#1e3a5f">${i+1}</text>`;
+    });
+  }
+  // 치수
+  h+=`<text x="${X(W/2)}" y="${Y(0)-6}" font-size="11" text-anchor="middle" fill="#334155">가로 ${W.toFixed(1)}m</text>`;
+  h+=`<text x="${X(0)-6}" y="${Y(D/2)}" font-size="11" text-anchor="middle" fill="#334155" transform="rotate(-90 ${X(0)-6} ${Y(D/2)})">세로 ${D.toFixed(1)}m</text>`;
+  h+='</svg>';
+  box.innerHTML = h + '<div class="hint" style="padding:4px 6px">번호 = 설치 순서(안쪽→출입구), 철거는 출입구 쪽부터 역순. ▲▼ = 쉘터 출입구 방향.</div>';
+}
+
+const CHART_COLORS = {navy:'#1e3a5f', blue:'#3b6ea5', sky:'#8fb3d9', amber:'#c98a2b', gray:'#94a3b8', green:'#3f8f5a', red:'#b45454'};
+function mkChart(id, cfg){
+  if(typeof Chart==='undefined') return;
+  if(charts[id]) charts[id].destroy();
+  charts[id] = new Chart($(id), cfg);
+}
+function drawCharts(r,c,dims){
+  if(typeof Chart==='undefined'){ return; }
+  Chart.defaults.font.family = "'Noto Sans KR', sans-serif";
+  Chart.defaults.color = '#334155';
+  const off = num('offCap');
+  mkChart('cCap', {type:'bar', data:{labels:['공식 등록',`쉘터×${c.per}명(적용)`,'쉘터×2명','쉘터×4명','면적 2.6㎡/인','면적 3.6㎡/인'],
+    datasets:[{label:'수용인원(명)', data:[off||0, r.cap||0, r.cap2||0, r.cap4||0, r.areaCap26||0, r.areaCap36||0],
+    backgroundColor:[CHART_COLORS.gray, CHART_COLORS.navy, CHART_COLORS.sky, CHART_COLORS.blue, CHART_COLORS.amber, '#e0b56b']}]},
+    options:{responsive:true, maintainAspectRatio:false, plugins:{legend:{display:false}, tooltip:{callbacks:{label:x=>fmt(x.raw)+'명'}}}, scales:{y:{beginAtZero:true}}}});
+  if(r.ok && r.areas){
+    const floor = dims.W*dims.D;
+    const shel = r.shelterArea, ops = r.areas.ops + r.areas.emergency, goods = r.areas.goods, un = r.areas.unusable;
+    const rest = Math.max(0, floor - shel - ops - goods - un);
+    mkChart('cArea', {type:'doughnut', data:{labels:['쉘터 바닥','운영·접수·대기·비상구','구호품 적재','사용불가','통로·간격·이격'],
+      datasets:[{data:[shel,ops,goods,un,rest].map(v=>+v.toFixed(1)), backgroundColor:[CHART_COLORS.navy,CHART_COLORS.amber,'#e0b56b',CHART_COLORS.gray,'#dbe4ee']}]},
+      options:{responsive:true, maintainAspectRatio:false, plugins:{legend:{position:'right'}, tooltip:{callbacks:{label:x=>`${x.label}: ${x.raw}㎡ (${Math.round(x.raw/floor*100)}%)`}}}}});
+    const ws=[0.9,1.0,1.2,1.5,1.8,2.0,2.4];
+    const vals = ws.map(w=>{ const cc=Object.assign({},c,{rowAisle:w}); const rr=compute(dims,cc); return rr.shelters||0; });
+    mkChart('cSens', {type:'line', data:{labels:ws.map(w=>w+'m'), datasets:[{label:'설치 가능 쉘터(개)', data:vals, borderColor:CHART_COLORS.navy, backgroundColor:CHART_COLORS.navy, tension:0.2}]},
+      options:{responsive:true, maintainAspectRatio:false, plugins:{legend:{display:false}}, scales:{y:{beginAtZero:true}}}});
+  } else {
+    ['cArea','cSens'].forEach(id=>{ if(charts[id]){charts[id].destroy(); charts[id]=null;} });
+  }
+}
+
+/* ---------- 시나리오 ---------- */
+function saveScenario(){
+  if(!lastResult || !lastResult.r.ok){ alert('계산 결과가 있을 때 저장할 수 있습니다.'); return; }
+  const list = safeGet(LS_SCN) || [];
+  const fac = $('selFac').value!=='' ? facilities[+$('selFac').value] : null;
+  list.unshift({t:new Date().toLocaleString('ko-KR'), gu:$('selGu').value, name: fac?fac.name:'직접 입력', W:lastResult.dims.W, D:lastResult.dims.D,
+    shelters:lastResult.r.shelters, per:lastResult.c.per, cap:lastResult.r.cap, off:num('offCap'), status:lastResult.r.status, cond:lastResult.c});
+  safeSet(LS_SCN, list.slice(0,100));
+  renderScenarios();
+}
+function renderScenarios(){
+  const list = safeGet(LS_SCN) || [];
+  $('scnTbl').innerHTML = '<tr><th>저장시각</th><th>자치구</th><th>시설</th><th class="num">쉘터</th><th class="num">인원</th><th>상태</th><th></th></tr>' +
+    (list.length? list.map((s,i)=>`<tr><td>${esc(s.t)}</td><td>${esc(s.gu)}</td><td>${esc(s.name)}</td><td class="num">${fmt(s.shelters)}</td><td class="num">${fmt(s.cap)} (${s.per}명)</td><td>${esc(s.status)}</td><td><button class="btn sub small" style="margin:0" onclick="delScenario(${i})">삭제</button></td></tr>`).join('') : '<tr><td colspan="7" class="hint">저장된 시나리오가 없습니다.</td></tr>');
+}
+function delScenario(i){ const l=safeGet(LS_SCN)||[]; l.splice(i,1); safeSet(LS_SCN,l); renderScenarios(); }
+function clearScenarios(){ if(confirm('저장된 시나리오를 모두 삭제할까요?')){ safeSet(LS_SCN,[]); renderScenarios(); } }
+function download(name, text, type){
+  const blob = new Blob([text], {type}); const a=document.createElement('a');
+  a.href=URL.createObjectURL(blob); a.download=name; document.body.appendChild(a); a.click(); setTimeout(()=>{URL.revokeObjectURL(a.href); a.remove();},500);
+}
+function exportScenarios(){ download('쉘터_시나리오.json', JSON.stringify(safeGet(LS_SCN)||[], null, 2), 'application/json'); }
+function resetConditions(){
+  const def={ratio:1.5,floorPct:100,unusable:0,emExits:2,emClear:6,toiletW:1.5,hvacGap:1.5,gap:0.5,rowAisle:1.2,mainAisle:1.8,mainN:1,wallGap:1.0,doorClear:1.0,aReg:12,aWait:15,aOps:12,aEntr:10,pWater:2,pFood:2,pBlanket:2,pHyg:1,pKit:2,pEtc:0};
+  Object.entries(def).forEach(([k,v])=>$(k).value=v);
+  $('toilet').value='out'; $('hvac').value='none'; $('layout').value='b2b'; $('perShelter').value='4'; $('verified').value='0';
+  run();
+}
+
+/* ---------- 집계 ---------- */
+function runAggregate(){
+  const c = readCond();
+  const target = $('aggGu').value;
+  const list = target==='__ALL' ? facilities.filter(f=>!f.demo) : facilities.filter(f=>f.gu===target);
+  aggRows = [];
+  if(target==='__ALL'){
+    GUS.forEach(g=>{
+      const fs = list.filter(f=>f.gu===g);
+      let sh=0,cap=0,off=0,ok=0;
+      fs.forEach(f=>{ const r=compute(dimsFromFac(f,c),c); if(r.ok){ sh+=r.shelters; cap+=r.cap; ok++; } off+=f.cap||0; });
+      aggRows.push({label:g, n:fs.length, ok, shelters:sh, cap, off});
+    });
+    $('aggChartTitle').textContent='자치구별 쉘터 기준 수용인원 vs 공식 등록 수용인원 (잠정)';
+  } else {
+    list.forEach(f=>{ const r=compute(dimsFromFac(f,c),c); aggRows.push({label:f.name, n:1, ok:r.ok?1:0, shelters:r.ok?r.shelters:0, cap:r.ok?r.cap:0, off:f.cap||0, status:r.status}); });
+    aggRows.sort((a,b)=>b.cap-a.cap);
+    $('aggChartTitle').textContent=`${target} 시설별 쉘터 기준 수용인원 vs 공식 등록 수용인원 (잠정)`;
+  }
+  const tot = aggRows.reduce((a,x)=>({n:a.n+x.n, s:a.s+x.shelters, c:a.c+x.cap, o:a.o+x.off}),{n:0,s:0,c:0,o:0});
+  $('aN').textContent=fmt(tot.n); $('aS').textContent=fmt(tot.s); $('aC').textContent=fmt(tot.c); $('aO').textContent=fmt(tot.o);
+  const isAll = target==='__ALL';
+  $('aggTbl').innerHTML = `<tr><th>${isAll?'자치구':'시설명'}</th>${isAll?'<th class="num">조사 시설</th><th class="num">산정 가능</th>':'<th>상태</th>'}<th class="num">쉘터(개)</th><th class="num">쉘터 기준 인원</th><th class="num">공식 등록 인원</th><th class="num">현장 검증 완료</th></tr>` +
+    aggRows.map(x=>`<tr><td>${esc(x.label)}</td>${isAll?`<td class="num">${fmt(x.n)}</td><td class="num">${fmt(x.ok)}</td>`:`<td>${esc(x.status)}</td>`}<td class="num">${fmt(x.shelters)}</td><td class="num">${fmt(x.cap)}</td><td class="num">${fmt(x.off)}</td><td class="num">0</td></tr>`).join('') +
+    `<tr><th>합계(잠정)</th>${isAll?`<th class="num">${fmt(tot.n)}</th><th></th>`:'<th></th>'}<th class="num">${fmt(tot.s)}</th><th class="num">${fmt(tot.c)}</th><th class="num">${fmt(tot.o)}</th><th class="num">0</th></tr>`;
+  const top = aggRows.slice(0, isAll?25:40);
+  const horiz = top.length>12;
+  $('cAgg').parentNode.style.height = (horiz? Math.max(340, top.length*24+70) : 340) + 'px';
+  mkChart('cAgg', {type:'bar', data:{labels:top.map(x=>x.label.length>14?x.label.slice(0,14)+'…':x.label),
+    datasets:[{label:`쉘터 기준(쉘터당 ${c.per}명)`, data:top.map(x=>x.cap), backgroundColor:CHART_COLORS.navy},
+              {label:'공식 등록', data:top.map(x=>x.off), backgroundColor:CHART_COLORS.gray}]},
+    options:{responsive:true, maintainAspectRatio:false, indexAxis: horiz?'y':'x', plugins:{tooltip:{callbacks:{label:x=>`${x.dataset.label}: ${fmt(x.raw)}명`}}}, scales:{x:{beginAtZero:true, ticks:{autoSkip:false}}, y:{beginAtZero:true, ticks:{autoSkip:false}}}}});
+  if(!list.length) $('aggTbl').innerHTML += '<tr><td colspan="7" class="hint">대상 시설이 없습니다. 「대피소 자료 등록」 탭에서 공식 자료를 불러오세요.</td></tr>';
+}
+function exportAggCsv(){
+  if(!aggRows.length){ alert('먼저 집계를 실행하세요.'); return; }
+  const lines = [['구분','조사시설','산정가능','쉘터수','쉘터기준인원','공식등록인원','현장검증완료','상태'].join(',')].concat(
+    aggRows.map(x=>[`"${String(x.label).replace(/"/g,'""')}"`, x.n, x.ok, x.shelters, x.cap, x.off, 0, x.status||'잠정 산정'].join(',')));
+  download('쉘터_집계.csv', '﻿'+lines.join('\n'), 'text/csv;charset=utf-8');
+}
+
+/* ---------- 시작 ---------- */
+window.addEventListener('DOMContentLoaded', ()=>{
+  $('verTag').textContent = VERSION; $('verFoot').textContent = VERSION;
+  loadFacilities();
+  refreshGuSelects();
+  $('selGu').value = '강남구';
+  fillFacilities();
+  renderScenarios();
+  if(typeof Chart==='undefined'){ $('warns').innerHTML += '<li>그래프 라이브러리를 불러오지 못했습니다. 인터넷 연결을 확인하세요.</li>'; }
+});
+</script>
+</body>
+</html>
