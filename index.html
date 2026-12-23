@@ -423,6 +423,44 @@ body.vm .pgrid{grid-template-columns:repeat(3,1fr);}
 body.vpc .nav-inner,body.vpc .banner-inner,body.vpc .wire,body.vpc .wrap{max-width:1100px;}
 @media (min-width:900px){ body.vpc .pgrid{grid-template-columns:repeat(6,1fr);} }
 @media (prefers-reduced-motion:reduce){ *{transition:none!important;} }
+
+/* ═══ v6.0 화면 다듬기 ═══ */
+:root{ --ground:#F3F5F8; --line:#E1E6ED; --ink:#1B2433; --ink-2:#3F4A5C; --ink-3:#6B7686; --shadow:0 1px 2px rgba(16,24,40,.05),0 2px 8px rgba(16,24,40,.04); }
+@media (prefers-color-scheme:dark){ :root:not([data-theme="light"]){ --ground:#10151D; --line:#2A3442; --ink:#E9EEF5; --ink-2:#C3CCD8; --ink-3:#8D98A8; --paper:#18202B; --shadow:none; } }
+body{font-size:14px;-webkit-font-smoothing:antialiased;}
+@media (min-width:768px){ body{font-size:16px;} }
+.banner{background:linear-gradient(135deg,var(--banner) 0%,#2A4D78 100%);}
+.banner-inner{padding-block:14px 12px;}
+.banner .org{opacity:.8;}
+.card{border-radius:14px;box-shadow:var(--shadow);padding:14px 15px;}
+.card-head{border-bottom-color:var(--line);margin-bottom:10px;}
+.card-title{letter-spacing:.3px;font-size:14px;}
+.inp{border-radius:10px;padding:10px 12px;font-size:14px;transition:border-color .15s,box-shadow .15s;}
+.btn{border-radius:10px;}
+.btn-main{padding:13px;font-size:15px;letter-spacing:.3px;box-shadow:0 2px 6px rgba(31,58,95,.18);}
+.btn-s{border-radius:9px;}
+.stat{border-radius:14px;box-shadow:var(--shadow);}
+.nav{border-bottom:1px solid var(--line);box-shadow:0 1px 0 rgba(16,24,40,.03);}
+.wire{font-size:12px;}
+.gate{background:radial-gradient(1200px 600px at 50% -10%,#DCE6F2 0%,var(--ground) 60%);}
+.gate-card{border-radius:18px;box-shadow:0 10px 40px rgba(16,24,40,.12);padding:26px 22px 20px;max-width:370px;}
+.gate-tit{letter-spacing:.5px!important;font-size:22px;}
+.inp.pin{font-size:22px;letter-spacing:.55em;text-align:center;padding:10px 0 10px .55em;font-variant-numeric:tabular-nums;}
+.inp.pin::placeholder{letter-spacing:.35em;color:var(--line);}
+.pill{display:inline-block;font-size:10.5px;font-weight:700;padding:1px 7px;border-radius:99px;background:var(--ground);color:var(--ink-3);border:1px solid var(--line);margin-right:3px;}
+.pill.ok{background:#E8F5EC;color:#15803D;border-color:#BFE3CA;}
+.pinout{border:1px solid #BFE3CA;background:#F2FAF4;border-radius:12px;padding:11px 12px;margin-bottom:10px;}
+.ovl{position:fixed;inset:0;z-index:120;background:rgba(15,23,35,.55);display:flex;align-items:center;justify-content:center;padding:16px;}
+.ovl-card{background:var(--paper);border-radius:16px;width:100%;max-width:440px;max-height:90vh;overflow:auto;padding:18px 18px 14px;box-shadow:0 20px 60px rgba(0,0,0,.3);}
+.ovl-tit{font-size:16px;font-weight:700;color:var(--red);margin-bottom:10px;}
+.ovl-body{font-size:13px;color:var(--ink-2);line-height:1.65;} .ovl-body p{margin:0 0 8px;}
+.ctb{font-size:12.5px;margin-bottom:8px;} .ctb th{white-space:nowrap;width:1%;vertical-align:top;} .ctb td{line-height:1.55;}
+.ovl-acts{display:flex;justify-content:flex-end;gap:8px;margin-top:12px;}
+.hd-row .btn-out{padding:4px 9px;font-size:11px;}
+.cs2{font-size:10.5px;color:var(--ink-3);font-weight:500;}
+.memtb td:last-child{white-space:normal!important;width:auto!important;}
+.macts{display:flex;flex-wrap:wrap;gap:2px 4px;align-items:center;max-width:130px;}
+.macts .tlink{display:inline!important;padding:1px 2px!important;}
 </style>
 </head>
 <body>
@@ -442,13 +480,17 @@ body.vpc .nav-inner,body.vpc .banner-inner,body.vpc .wire,body.vpc .wrap{max-wid
     <div class="gate-sub">등록된 봉사원만 이용할 수 있습니다</div>
     <div class="gate-f">
       <label class="lbl" for="gCall">콜사인</label>
-      <input class="inp" id="gCall" type="text" placeholder="예) HL2TLS" autocomplete="username" style="text-transform:uppercase">
+      <input class="inp" id="gCall" type="text" placeholder="예) HL2TLS" autocomplete="username" autocapitalize="characters" spellcheck="false" style="text-transform:uppercase">
     </div>
     <div class="gate-f">
-      <label class="lbl" for="gPw">비밀번호</label>
-      <input class="inp" id="gPw" type="password" inputmode="numeric" maxlength="12" placeholder="숫자 6자리" autocomplete="current-password">
+      <label class="lbl" for="gPw">보안번호 (숫자 6자리)</label>
+      <input class="inp pin" id="gPw" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="6" placeholder="••••••" autocomplete="current-password">
     </div>
-    <label class="gate-keep"><input type="checkbox" id="gKeep" checked> 저장하기 (다음부터 입력 없이 바로 접속)</label>
+    <div class="gate-f" id="gPw2Wrap" hidden>
+      <label class="lbl" for="gPw2">보안번호 한 번 더</label>
+      <input class="inp pin" id="gPw2" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="6" placeholder="••••••" autocomplete="new-password">
+    </div>
+    <label class="gate-keep"><input type="checkbox" id="gKeep" checked> 이 기기에서 로그인 유지</label>
     <div class="gate-msg" id="gMsg"></div>
     <button class="btn btn-main" type="button" id="gBtn">로그인</button>
     <div class="gate-note" id="gNote">연결을 확인하는 중입니다…</div>
@@ -496,9 +538,10 @@ body.vpc .nav-inner,body.vpc .banner-inner,body.vpc .wire,body.vpc .wrap{max-wid
         <span class="led" id="led" role="img" aria-label="DB 연결 안 됨" title="DB 연결 안 됨"></span>
         <span class="who-chip" id="whoChip" hidden>
           <span class="who-name" id="whoName"></span>
+          <button class="btn-out" type="button" id="btnPin">번호 변경</button>
           <button class="btn-out" type="button" id="btnOut">로그아웃</button>
         </span>
-        <span class="vtag">v5.6</span>
+        <span class="vtag">v6.0</span>
       </div>
     </div>
   </div>
@@ -982,10 +1025,15 @@ body.vpc .nav-inner,body.vpc .banner-inner,body.vpc .wire,body.vpc .wrap{max-wid
     </div>
   </div>
   <div class="card">
-    <div class="ttl">등록된 봉사원 <span id="memCount">0</span>명</div>
+    <div class="ttl">등록된 봉사원 <span id="memCount">0</span>명 <span class="pmeta" id="memIssued" style="font-weight:500"></span></div>
+    <div class="pinout" id="pinOut" hidden>
+      <div class="ttl" style="margin-bottom:6px">보안번호 발급 완료 — 이 화면을 닫으면 다시 볼 수 없습니다</div>
+      <div class="pre" id="pinOutText"></div>
+      <div style="display:flex;gap:8px;margin-top:8px"><button class="btn btn-s pri" type="button" id="pinOutCopy">안내 문구 복사</button><button class="btn btn-s" type="button" id="pinOutClose">닫기</button></div>
+    </div>
     <div id="memList"></div>
-    <div class="gate-note">로그인 비밀번호는 전원 공통입니다. 여기에 등록된 콜사인만 로그인됩니다.<br>
-      생년월일을 넣어 두면 본인이 로그인할 때 위임장 서식에 자동으로 채워집니다.</div>
+    <div class="gate-note">회원마다 [발급]을 누르면 6자리 보안번호가 만들어집니다. 안내 문구를 복사해 <b>본인에게만</b> 보내 주세요.<br>
+      번호를 잊은 회원은 [재발급]하면 예전 번호는 바로 못 쓰게 됩니다. 생년월일·연락처는 본인과 총무만 볼 수 있습니다.</div>
   </div>
 </section>
 
@@ -1017,16 +1065,46 @@ body.vpc .nav-inner,body.vpc .banner-inner,body.vpc .wire,body.vpc .wrap{max-wid
   </div>
 </div>
 
+<div class="ovl" id="consent" hidden>
+  <div class="ovl-card" role="dialog" aria-modal="true" aria-labelledby="cTit">
+    <div class="ovl-tit" id="cTit">개인정보 수집·이용 동의</div>
+    <div class="ovl-body">
+      <p>재난대응봉사회 포털은 회원 관리와 활동 운영을 위해 아래 정보를 수집·이용합니다.</p>
+      <table class="ctb"><tbody>
+        <tr><th>수집 항목</th><td>성명, 콜사인, 구분(직책), 생년월일, 연락처, 무선 ID(DMR·Node·Room), 위임장 서명, 접속 기록</td></tr>
+        <tr><th>이용 목적</th><td>회원 확인·로그인, 월례회 위임장 접수, 활동 계획·회의·교신 기록 관리</td></tr>
+        <tr><th>공개 범위</th><td>생년월일·연락처는 본인과 총무만 봅니다. 위임장의 생년월일·연락처는 수임자(회장)도 봅니다.</td></tr>
+        <tr><th>보관 기간</th><td>회원 자격을 유지하는 동안. 탈퇴하거나 등록이 삭제되면 지체 없이 파기합니다.</td></tr>
+      </tbody></table>
+      <p class="pmeta">동의하지 않을 수 있으며, 이 경우 포털을 이용할 수 없습니다.</p>
+    </div>
+    <div class="ovl-acts"><button class="btn btn-s" type="button" id="cNo">동의하지 않음</button><button class="btn btn-s pri" type="button" id="cAgree">동의합니다</button></div>
+  </div>
+</div>
+<div class="ovl" id="pinBox" hidden>
+  <div class="ovl-card" role="dialog" aria-modal="true" aria-labelledby="pTit" style="max-width:340px">
+    <div class="ovl-tit" id="pTit">보안번호 변경</div>
+    <div class="row-gap">
+      <div class="f"><label class="lbl" for="pOld">지금 보안번호</label><input class="inp pin" id="pOld" type="password" inputmode="numeric" maxlength="6" autocomplete="current-password"></div>
+      <div class="f"><label class="lbl" for="pNew">새 보안번호 (숫자 6자리)</label><input class="inp pin" id="pNew" type="password" inputmode="numeric" maxlength="6" autocomplete="new-password"></div>
+      <div class="f"><label class="lbl" for="pNew2">새 보안번호 한 번 더</label><input class="inp pin" id="pNew2" type="password" inputmode="numeric" maxlength="6" autocomplete="new-password"></div>
+      <div class="gate-msg" id="pMsg"></div>
+    </div>
+    <div class="ovl-acts"><button class="btn btn-s" type="button" id="pCancel">취소</button><button class="btn btn-s pri" type="button" id="pSave">바꾸기</button></div>
+  </div>
+</div>
 <div id="toast" role="status" aria-live="polite"></div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 <script type="module">
-/* Firebase 연결 (재난대응봉사회 전용 프로젝트 hl0frc-ai) */
-import { initializeApp }  from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
-import { getFirestore, collection, doc, getDoc, getDocs, addDoc, setDoc, deleteDoc, onSnapshot }
+/* Firebase 연결 (재난대응봉사회 전용 프로젝트 hl0frc-ai) — v6.0: 회원 인증(콜사인 + 6자리 보안번호) */
+import { initializeApp, deleteApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+import { getFirestore, collection, doc, getDoc, getDocs, addDoc, setDoc, deleteDoc, onSnapshot, query, where }
   from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
-import { getAuth, signInAnonymously } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
+import { getAuth, signInWithEmailAndPassword, createUserWithEmailAndPassword, signOut, updatePassword,
+  reauthenticateWithCredential, EmailAuthProvider, setPersistence, browserLocalPersistence, browserSessionPersistence,
+  onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
 const firebaseConfig = {
   apiKey:            "AIzaSyDub2cXK5h08LuAYq0Qk6I_KkfzgSMwnI4",
   authDomain:        "hl0frc-ai.firebaseapp.com",
@@ -1035,10 +1113,11 @@ const firebaseConfig = {
   messagingSenderId: "227854541265",
   appId:             "1:227854541265:web:0385884dff3b47dba900f0"
 };
-function wrap(fdb){
-  function pack(s){ var out=[]; s.forEach(function(d){ out.push({id:d.id,data:function(){return d.data();}}); }); return {docs:out}; }
+const app=initializeApp(firebaseConfig), fdb=getFirestore(app), auth=getAuth(app);
+function pack(s){ var out=[]; s.forEach(function(d){ out.push({id:d.id,data:function(){return d.data();}}); }); return {docs:out}; }
+function wrap(){
   return { collection:function(p){
-    p="ndrt_"+p; /* 같은 프로젝트의 기존 컬렉션(documents·inputs·members)과 섞이지 않게 포털 전용 이름 사용 */
+    p="ndrt_"+p; /* 같은 프로젝트의 다른 앱 자료와 섞이지 않게 포털 전용 이름 사용 */
     var cref=collection(fdb,p);
     return {
       get:function(){ return getDocs(cref).then(pack); },
@@ -1047,30 +1126,51 @@ function wrap(fdb){
         set:function(d){ return setDoc(dref,d); },
         get:function(){ return getDoc(dref).then(function(s){ return {id:s.id,exists:s.exists(),data:function(){ return s.data(); }}; }); },
         delete:function(){ return deleteDoc(dref); } };},
-      onSnapshot:function(next,err){ return onSnapshot(cref,function(s){ next(pack(s)); },err); }
+      onSnapshot:function(next,err){ return onSnapshot(cref,function(s){ next(pack(s)); },err); },
+      /* 최근 자료만 읽기 (접속기록 등 계속 쌓이는 자료) */
+      since:function(field,v){ var qq=query(cref,where(field,">=",v)); return {
+        get:function(){ return getDocs(qq).then(pack); },
+        onSnapshot:function(next,err){ return onSnapshot(qq,function(s){ next(pack(s)); },err); } }; }
     };
   }};
 }
-window.__uid="";
 window.__fbConfig=firebaseConfig;   /* AI 정리 기능이 같은 프로젝트 설정을 쓴다 */
-window.__fsReady=(async function(){
-  const app=initializeApp(firebaseConfig);
-  const fdb=getFirestore(app);
-  try{ const cred=await signInAnonymously(getAuth(app)); window.__uid=(cred&&cred.user&&cred.user.uid)||""; }
-  catch(e){ console.warn("익명 로그인 미사용:",e&&e.code); }
-  return wrap(fdb);
-})();
+window.__fbAuth={
+  uid:function(){ return auth.currentUser?auth.currentUser.uid:""; },
+  onChange:function(cb){ return onAuthStateChanged(auth,function(u){ cb(u?u.uid:""); }); },
+  signIn:async function(email,pin,keep){
+    await setPersistence(auth,keep?browserLocalPersistence:browserSessionPersistence);
+    return (await signInWithEmailAndPassword(auth,email,pin)).user.uid;
+  },
+  createSelf:async function(email,pin,keep){
+    await setPersistence(auth,keep?browserLocalPersistence:browserSessionPersistence);
+    return (await createUserWithEmailAndPassword(auth,email,pin)).user.uid;
+  },
+  /* 총무가 회원 번호를 발급할 때: 별도 앱으로 만들어 총무 로그인이 풀리지 않게 한다 */
+  create:async function(email,pin){
+    var sec=initializeApp(firebaseConfig,"ndrt-issue-"+Date.now()),sa=getAuth(sec);
+    try{ return (await createUserWithEmailAndPassword(sa,email,pin)).user.uid; }
+    finally{ try{ await signOut(sa); }catch(e){} try{ await deleteApp(sec); }catch(e){} }
+  },
+  changePin:async function(oldPin,newPin){
+    var u=auth.currentUser; if(!u)throw {code:"auth/no-user"};
+    await reauthenticateWithCredential(u,EmailAuthProvider.credential(u.email,oldPin));
+    await updatePassword(u,newPin);
+  },
+  signOut:function(){ return signOut(auth); }
+};
+window.__fsReady=Promise.resolve(wrap());
 </script>
 <script>
 (function(){
 "use strict";
 var $=function(id){return document.getElementById(id);};
 var db=null,me=null,rows=[],unsub=null,prevIds=[],sigData="";
-var pollTimer=null,monthFilter="",dupArmed=false;
+var monthFilter="",dupArmed=false,wdArm="";
 /* 로그인·봉사원 명단 */
-var PW="145620", SKEY="wijang_user", ADMIN="HL2TLS";  /* 봉사원 등록은 총무(ADMIN)만 한다 */
+var ADMIN="HL2TLS";  /* 총무: 봉사원 등록·보안번호 발급 */
 var roster={},rosterLoaded=false,unsubM=null;
-var meCall="",meName="",isAdmin=false,isOwner=false,delArm="";
+var meCall="",meName="",isAdmin=false,isOwner=false,delArm="";  /* isOwner: 예전 호환용 */
 
 /* ───── 공통 ───── */
 var tt;
@@ -1149,89 +1249,175 @@ function goTab(p,sub){
   window.scrollTo(0,0);
 }
 
-/* ───── 로그인 ───── */
+/* ───── 로그인 (v6.0: 회원별 6자리 보안번호 · Firebase 인증) ─────
+   콜사인 → ndrt_login/{콜사인} 에서 로그인 주소를 찾고, 보안번호로 Firebase 인증을 한다.
+   인증된 회원(ndrt_uids 에 등록된 사람)만 포털 자료를 읽고 쓸 수 있다(Firestore 보안 규칙). */
+var EMAIL_DOM="@hl0frc-ai.firebaseapp.com";
+var AUTH=null;   /* Firebase 모듈이 준비되면 openDb 에서 채운다 */
+var myPriv={},loginMap={},setupMode=false,dataOn=false,authBusy=false,migrated=false;
 function gmsg(m){ $("gMsg").textContent=m||""; }
 function rosterSize(){ return Object.keys(roster).length; }
-
+function authErr(e){
+  var c=String((e&&e.code)||"");
+  if(/invalid-credential|wrong-password|user-not-found|invalid-login/.test(c))return "보안번호가 맞지 않습니다";
+  if(/too-many-requests/.test(c))return "여러 번 틀려 잠시 막혔습니다. 몇 분 뒤 다시 시도해 주세요";
+  if(/network-request-failed/.test(c))return "인터넷 연결을 확인해 주세요";
+  if(/operation-not-allowed/.test(c))return "Firebase에서 이메일/비밀번호 로그인이 꺼져 있습니다. 총무에게 알려 주세요";
+  if(/permission-denied/.test(c))return "접근 권한이 없습니다. 총무에게 문의해 주세요";
+  return "로그인에 실패했습니다"+(c?" ("+c+")":"");
+}
 function updateGateNote(){
   var el=$("gNote"); if(!el)return;
-  if(!rosterLoaded){ el.textContent="연결을 확인하는 중입니다…"; return; }
-  var n=rosterSize();
-  el.textContent = "콜사인과 비밀번호만 넣으면 됩니다. 로그인이 안 되면 총무에게 콜사인 등록을 요청하세요.";
+  if(!db){ el.textContent="연결을 확인하는 중입니다…"; return; }
+  el.textContent=setupMode?"처음 설정입니다. 총무가 사용할 보안번호 6자리를 정해 두 번 입력해 주세요."
+    :"콜사인과 본인 보안번호 6자리를 넣으세요. 번호가 없거나 잊었으면 총무에게 발급을 요청하세요.";
+}
+function enterSetup(){
+  setupMode=true; $("gPw2Wrap").hidden=false; $("gBtn").textContent="총무 보안번호 설정";
+  gmsg(""); updateGateNote(); $("gPw").focus();
+}
+function leaveSetup(){ setupMode=false; $("gPw2Wrap").hidden=true; $("gPw2").value=""; $("gBtn").textContent="로그인"; updateGateNote(); }
+function newPin(){
+  var a=new Uint32Array(1); (window.crypto||window.msCrypto).getRandomValues(a);
+  return String(100000+(a[0]%900000));
 }
 
 function signIn(c,rec){
   meCall=c; meName=(rec&&rec.name)||"";
-  isAdmin=(c===ADMIN)||isOwner;
-  try{
-    if($("gKeep").checked) localStorage.setItem(SKEY,JSON.stringify({call:c}));
-    else localStorage.removeItem(SKEY);   /* 저장하기를 끄면 다음 접속 때 다시 입력 */
-  }catch(e){}
+  isAdmin=isAdmin||(c===ADMIN);
   $("gate").hidden=true;
   $("whoChip").hidden=false;
   $("whoName").textContent=meName?meName+" ("+c+")":c;
   $("tabSet").hidden=!isAdmin;
-  $("gPw").value=""; gmsg("");
+  $("gPw").value=""; gmsg(""); leaveSetup();
   prefill(c,rec);
   renderPortal();
 }
-
 function prefill(c,rec){
   if(!$("iCall").value.trim()) $("iCall").value=c;
-  if(rec){
-    if(!$("iName").value.trim()&&rec.name){
-      $("iName").value=rec.name;
-      $("iName").dispatchEvent(new Event("input"));
-    }
-    if(!$("iBirth").value.trim()&&rec.birth) $("iBirth").value=rec.birth;
-    if(!$("iPhone").value.trim()&&rec.phone) $("iPhone").value=rec.phone;
-  }
+  if(rec&&!$("iName").value.trim()&&rec.name){ $("iName").value=rec.name; $("iName").dispatchEvent(new Event("input")); }
+  if(!$("iBirth").value.trim()&&myPriv.birth) $("iBirth").value=myPriv.birth;
+  if(!$("iPhone").value.trim()&&myPriv.phone) $("iPhone").value=myPriv.phone;
 }
 
-function doLogin(){
-  var c=$("gCall").value.trim().toUpperCase();
-  var p=$("gPw").value.trim();
-  if(!c){ gmsg("콜사인을 입력해 주세요"); $("gCall").focus(); return; }
-  if(p!==PW){ gmsg("비밀번호가 맞지 않습니다"); $("gPw").focus(); return; }
-  if(!db||!rosterLoaded){
-    gmsg("연결 중입니다. 잠시 후 다시 눌러 주세요");
-    connect();
-    return;
+/* 인증 후: 회원 등록(uids) 확인 → 자료 연결 → 화면 열기 */
+async function afterAuth(){
+  var uid=AUTH.uid(); if(!uid)return false;
+  var u=await db.collection("uids").doc(uid).get();
+  if(!docExists(u)){
+    try{ await AUTH.signOut(); }catch(e){}
+    $("gate").hidden=false; gmsg("등록이 해제되었거나 번호가 다시 발급된 계정입니다. 총무에게 문의해 주세요");
+    return false;
   }
-  var rec=roster[c];
-  if(!rec&&c!==ADMIN){ gmsg("등록되지 않은 콜사인입니다"); return; }
-  signIn(c,rec);
+  var ud=u.data()||{}; isAdmin=!!ud.admin; me=uid;
+  startData();
+  await loadRoster();
+  meCall=ud.call;                       /* loadPriv 에 필요 */
+  await loadPriv(ud.call);
+  signIn(ud.call,roster[ud.call]);
   logVisit(true);
-}
-$("gBtn").addEventListener("click",doLogin);
-["gCall","gPw"].forEach(function(id){
-  $(id).addEventListener("keydown",function(e){ if(e.key==="Enter")doLogin(); });
-});
-$("gCall").addEventListener("input",function(){ this.value=this.value.toUpperCase(); gmsg(""); });
-$("gPw").addEventListener("input",function(){ this.value=this.value.replace(/\D/g,""); gmsg(""); });
-
-function tryRestore(){
-  if(meCall)return true;
-  var s=null;
-  try{ s=JSON.parse(localStorage.getItem(SKEY)||"null"); }catch(e){}
-  if(!s||!s.call)return false;
-  var rec=roster[s.call];
-  if(!rec&&s.call!==ADMIN){ try{localStorage.removeItem(SKEY);}catch(e){} return false; }
-  signIn(s.call,rec);
-  logVisit(false);
+  if(isAdmin){ loadLoginMap(); migratePriv(); }
+  if(!myPriv.consentAt)$("consent").hidden=false;
   return true;
 }
+async function doLogin(){
+  if(authBusy)return;
+  var c=$("gCall").value.trim().toUpperCase(), p=$("gPw").value.trim();
+  if(!c){ gmsg("콜사인을 입력해 주세요"); $("gCall").focus(); return; }
+  if(!/^\d{6}$/.test(p)){ gmsg("보안번호 6자리 숫자를 입력해 주세요"); $("gPw").focus(); return; }
+  if(!db||!AUTH){ gmsg("연결 중입니다. 잠시 후 다시 눌러 주세요"); connect(); return; }
+  authBusy=true; $("gBtn").disabled=true; gmsg("확인하는 중…");
+  try{
+    if(setupMode&&c===ADMIN){ await doSetup(p); return; }
+    var s=await db.collection("login").doc(c).get();
+    if(!docExists(s)){
+      if(c===ADMIN){ gmsg(""); enterSetup(); return; }
+      gmsg("보안번호가 발급되지 않은 콜사인입니다. 총무에게 요청해 주세요"); return;
+    }
+    await AUTH.signIn((s.data()||{}).email,p,$("gKeep").checked);
+    if(await afterAuth())gmsg("");
+  }catch(e){ (/invalid-credential|wrong-password|user-not-found/.test(String(e&&e.code))?console.warn:console.error)(e); gmsg(authErr(e)); }
+  finally{ authBusy=false; $("gBtn").disabled=false; }
+}
+/* 처음 한 번: 총무(HL2TLS) 계정 만들기 */
+async function doSetup(p){
+  if(p!==$("gPw2").value.trim()){ gmsg("두 번 입력한 보안번호가 다릅니다"); $("gPw2").focus(); return; }
+  var email=ADMIN.toLowerCase()+".1"+EMAIL_DOM,uid="";
+  try{ uid=await AUTH.createSelf(email,p,$("gKeep").checked); }
+  catch(e){
+    if(String(e&&e.code).indexOf("email-already-in-use")<0)throw e;
+    uid=await AUTH.signIn(email,p,$("gKeep").checked);      /* 앞서 만들다 멈춘 경우 */
+  }
+  var now=new Date().toISOString();
+  await db.collection("uids").doc(uid).set({call:ADMIN,admin:true,at:now});
+  await db.collection("login").doc(ADMIN).set({email:email,uid:uid,n:1,at:now});
+  leaveSetup();
+  if(await afterAuth()){ gmsg(""); toast("총무 보안번호를 설정했습니다. 이제 봉사원 등록에서 회원 번호를 발급하세요"); }
+}
+$("gBtn").addEventListener("click",doLogin);
+["gCall","gPw","gPw2"].forEach(function(id){ $(id).addEventListener("keydown",function(e){ if(e.key==="Enter")doLogin(); }); });
+$("gCall").addEventListener("input",function(){ this.value=this.value.toUpperCase().replace(/[^A-Z0-9]/g,""); gmsg(""); if(setupMode&&this.value!==ADMIN)leaveSetup(); });
+["gPw","gPw2"].forEach(function(id){ $(id).addEventListener("input",function(){ this.value=this.value.replace(/\D/g,"").slice(0,6); gmsg(""); }); });
 
-$("btnOut").addEventListener("click",function(){
-  try{ localStorage.removeItem(SKEY); }catch(e){}
-  meCall="";meName="";isAdmin=false;
-  $("whoChip").hidden=true;
-  $("tabSet").hidden=true;
-  $("gPw").value=""; gmsg("");
-  clearForm();               /* 앞사람 정보가 서식에 남지 않게 한다 */
-  $("gate").hidden=false;
-  goTab("dash");
-  updateGateNote();
+function clearSession(){
+  stopData();
+  meCall="";meName="";isAdmin=false;me="";myPriv={};loginMap={};migrated=false;
+  $("whoChip").hidden=true; $("tabSet").hidden=true; $("consent").hidden=true; $("pinBox").hidden=true; $("pinOut").hidden=true;
+  $("gPw").value=""; clearForm(); goTab("dash"); $("gate").hidden=false; updateGateNote();
+}
+$("btnOut").addEventListener("click",async function(){
+  try{ await AUTH.signOut(); }catch(e){}
+  clearSession(); gmsg("");
+});
+
+/* ───── 개인정보 (생년월일·연락처는 본인과 총무만 읽는 ndrt_private 에 둔다) ───── */
+async function loadPriv(c){
+  try{ var s=await db.collection("private").doc(c).get(); myPriv=docExists(s)?(s.data()||{}):{}; }
+  catch(e){ console.error("개인정보 읽기 실패",e); myPriv={}; }
+}
+async function savePriv(c,patch){
+  var cur={};
+  try{ var s=await db.collection("private").doc(c).get(); if(docExists(s))cur=s.data()||{}; }catch(e){}
+  for(var k in patch)cur[k]=patch[k];
+  await db.collection("private").doc(c).set(cur);
+  return cur;
+}
+/* 예전 명단(생년월일·연락처가 명단에 같이 있던 것)을 나눠 옮긴다 — 총무 로그인 때 한 번 */
+async function migratePriv(){
+  if(migrated||!isAdmin)return; migrated=true;
+  var ks=Object.keys(roster).filter(function(k){ var r=roster[k]; return r&&(r.birth||r.phone); });
+  for(var i=0;i<ks.length;i++){
+    var k=ks[i],r=roster[k],patch={};
+    if(r.birth)patch.birth=r.birth; if(r.phone)patch.phone=r.phone;
+    try{
+      await savePriv(k,patch);
+      var clean={}; for(var f in r){ if(f!=="birth"&&f!=="phone"&&f!=="id")clean[f]=r[f]; }
+      await db.collection("members").doc(k).set(clean);
+    }catch(e){ console.error("개인정보 옮기기 실패",k,e); }
+  }
+  if(ks.length)console.log("개인정보 분리 저장:",ks.length,"명");
+}
+$("cAgree").addEventListener("click",async function(){
+  this.disabled=true;
+  try{ myPriv=await savePriv(meCall,{consentAt:new Date().toISOString()}); $("consent").hidden=true; toast("동의가 저장되었습니다"); }
+  catch(e){ console.error(e); toast("저장에 실패했습니다. 다시 눌러 주세요"); }
+  finally{ this.disabled=false; }
+});
+$("cNo").addEventListener("click",async function(){ try{ await AUTH.signOut(); }catch(e){} clearSession(); gmsg("동의하지 않으면 포털을 이용할 수 없습니다"); });
+
+/* ───── 내 보안번호 바꾸기 ───── */
+$("btnPin").addEventListener("click",function(){ ["pOld","pNew","pNew2"].forEach(function(k){ $(k).value=""; }); $("pMsg").textContent=""; $("pinBox").hidden=false; $("pOld").focus(); });
+$("pCancel").addEventListener("click",function(){ $("pinBox").hidden=true; });
+["pOld","pNew","pNew2"].forEach(function(id){ $(id).addEventListener("input",function(){ this.value=this.value.replace(/\D/g,"").slice(0,6); $("pMsg").textContent=""; }); });
+$("pSave").addEventListener("click",async function(){
+  var o=$("pOld").value,n=$("pNew").value,n2=$("pNew2").value;
+  if(!/^\d{6}$/.test(o)||!/^\d{6}$/.test(n)){ $("pMsg").textContent="6자리 숫자를 입력해 주세요"; return; }
+  if(n!==n2){ $("pMsg").textContent="새 번호 두 개가 다릅니다"; return; }
+  if(n===o){ $("pMsg").textContent="지금 번호와 다른 번호를 넣어 주세요"; return; }
+  this.disabled=true;
+  try{ await AUTH.changePin(o,n); $("pinBox").hidden=true; toast("보안번호를 바꿨습니다. 다음 로그인부터 새 번호를 쓰세요"); }
+  catch(e){ console.warn(e); $("pMsg").textContent=/invalid-credential|wrong-password/.test(String(e&&e.code))?"지금 보안번호가 맞지 않습니다":authErr(e); }
+  finally{ this.disabled=false; }
 });
 
 /* ───── 봉사원 명단 ───── */
@@ -1240,29 +1426,23 @@ function absorbRoster(docs){
   docs.forEach(function(d){ var o=d.data()||{}; o.call=d.id; roster[d.id]=o; });
   rosterLoaded=true;
   renderMembers();
-  updateGateNote();
-  /* 로그인 중인 본인의 등록 정보가 바뀌면 화면·서식에 바로 반영한다 */
   if(meCall&&roster[meCall]){
     var r=roster[meCall];
     meName=r.name||meName;
     $("whoName").textContent=meName?meName+" ("+meCall+")":meCall;
-    if(meCall===ADMIN||isOwner){ isAdmin=true; $("tabSet").hidden=false; }
-    prefill(meCall,r);
   }
+  if(isAdmin&&!migrated)migratePriv();
   renderPortal();
 }
 async function loadRoster(){
   if(!db)return false;
-  try{
-    var s=await db.collection("members").get();
-    absorbRoster(s.docs);
-    return true;
-  }catch(e){
-    console.error("봉사원 명단 읽기 실패",e);
-    rosterLoaded=false;
-    updateGateNote();
-    return false;
-  }
+  try{ var s=await db.collection("members").get(); absorbRoster(s.docs); return true; }
+  catch(e){ console.error("봉사원 명단 읽기 실패",e); rosterLoaded=false; return false; }
+}
+async function loadLoginMap(){
+  if(!db||!isAdmin)return;
+  try{ var s=await db.collection("login").get(); loginMap={}; s.docs.forEach(function(d){ loginMap[d.id]=d.data()||{}; }); renderMembers(); }
+  catch(e){ console.error("발급 현황 읽기 실패",e); }
 }
 
 /* 콜사인 정렬: HL → DS → 6K → 그 밖, 같은 접두어 안에서는 글자순 */
@@ -1276,13 +1456,17 @@ function renderMembers(){
     el.innerHTML='<div class="empty"><b>등록된 봉사원이 없습니다</b>위에 콜사인과 성명을 넣고 등록하세요</div>';
     return;
   }
-  /* v4.3: 회원명단을 도표로 표시 */
-  el.innerHTML='<div class="scroll"><table class="memtb"><thead><tr><th>성명</th><th>콜사인</th><th>구분</th><th>DMR ID</th><th>Node ID</th><th>Room No</th><th>관리</th></tr></thead><tbody>'
-    +ks.map(function(k,n){
-      var m=roster[k];
-      return '<tr><td><b>'+esc(m.name||"")+'</b></td><td>'+esc(k)+'</td><td>'+esc(roleOf(k))+'</td>'
+  var issued=ks.filter(function(k){ return loginMap[k]; }).length;
+  $("memIssued").textContent=isAdmin?"보안번호 발급 "+issued+" / "+ks.length+"명":"";
+  el.innerHTML='<div class="scroll"><table class="memtb"><thead><tr><th>성명·콜사인</th><th>구분</th><th>DMR</th><th>Node</th><th>Room</th><th>보안번호·관리</th></tr></thead><tbody>'
+    +ks.map(function(k){
+      var m=roster[k],has=!!loginMap[k],self=(k===meCall);
+      return '<tr><td><b>'+esc(m.name||"")+'</b><div class="cs2">'+esc(k)+'</div></td><td>'+esc(roleOf(k))+'</td>'
         +'<td class="num">'+esc(m.dmr||"")+'</td><td class="num">'+esc(m.node||"")+'</td><td class="num">'+esc(m.room||"")+'</td>'
-        +'<td><button class="tlink" type="button" data-medit="'+esc(k)+'">수정</button><button class="tlink" type="button" data-mdel="'+esc(k)+'">삭제</button></td></tr>';
+        +'<td><div class="macts">'+(self?'<span class="pill ok">본인</span>'
+          :'<span class="pill'+(has?' ok':'')+'">'+(has?'발급':'미발급')+'</span><button class="tlink" type="button" data-mpin="'+esc(k)+'">'+(pinArm===k?(has?'재발급 확인':'발급 확인'):(has?'재발급':'발급'))+'</button>')
+        +'<button class="tlink" type="button" data-medit="'+esc(k)+'">수정</button>'
+        +(self?'':'<button class="tlink" type="button" data-mdel="'+esc(k)+'">'+(delArm===k?'삭제 확인':'삭제')+'</button>')+'</div></td></tr>';
     }).join("")+'</tbody></table></div>';
 }
 
@@ -1295,54 +1479,88 @@ $("mPhone").addEventListener("input",function(){
 });
 
 $("mSave").addEventListener("click",async function(){
-  var c=$("mCall").value.trim().toUpperCase();
-  var n=$("mName").value.trim();
+  if(!isAdmin){ toast("등록 권한이 없습니다"); return; }
+  var c=$("mCall").value.trim().toUpperCase(), n=$("mName").value.trim();
   if(!c){ toast("콜사인을 입력해 주세요"); $("mCall").focus(); return; }
   if(!/^[A-Z0-9]{3,12}$/.test(c)){ toast("콜사인은 영문·숫자 3~12자로 입력해 주세요"); return; }
   if(!n){ toast("성명을 입력해 주세요"); $("mName").focus(); return; }
   if(!db){ toast("연결 중입니다. 잠시 후 다시 눌러 주세요"); connect(); return; }
-  var rec={call:c,name:n,birth:digits($("mBirth").value),phone:$("mPhone").value.trim(),
-    role:$("mRole").value,dmr:digits($("mDmr").value),node:digits($("mNode").value),room:digits($("mRoom").value),admin:(c===ADMIN),at:new Date().toISOString()};
+  var old=roster[c]||{};
+  var rec={call:c,name:n,role:$("mRole").value,dmr:digits($("mDmr").value),node:digits($("mNode").value),room:digits($("mRoom").value),
+    admin:(c===ADMIN),at:old.at||new Date().toISOString(),editAt:new Date().toISOString()};
+  var isNew=!roster[c];
   this.disabled=true;
   try{
     await db.collection("members").doc(c).set(rec);
-    roster[c]=rec; renderMembers(); updateGateNote();
-    toast(n+" ("+c+") 등록했습니다");
+    await savePriv(c,{birth:digits($("mBirth").value),phone:$("mPhone").value.trim()});
+    roster[c]=rec; renderMembers();
     ["mCall","mName","mBirth","mPhone","mDmr","mNode","mRoom"].forEach(function(k){ $(k).value=""; });
     $("mRole").value="봉사원";
-  }catch(e){
-    console.error(e);
-    toast(e&&e.code==="invalid_argument"?"등록 권한이 없습니다":"등록에 실패했습니다");
-  }finally{ this.disabled=false; }
+    toast(n+" ("+c+") "+(isNew?"등록했습니다. 표에서 [발급]을 눌러 보안번호를 주세요":"정보를 고쳤습니다"));
+  }catch(e){ console.error(e); toast(/permission/.test(String(e&&e.code))?"등록 권한이 없습니다":"등록에 실패했습니다"); }
+  finally{ this.disabled=false; }
 });
 
+var pinArm="";
+async function issuePin(k){
+  var old=loginMap[k],n=(old&&old.n?old.n:0)+1,pin=newPin(),uid="",email="";
+  for(var t=0;t<6&&!uid;t++){
+    email=k.toLowerCase()+"."+n+EMAIL_DOM;
+    try{ uid=await AUTH.create(email,pin); }
+    catch(e){ if(String(e&&e.code).indexOf("email-already-in-use")>=0){ n++; continue; } throw e; }
+  }
+  if(!uid)throw new Error("발급 주소를 만들지 못했습니다");
+  var now=new Date().toISOString();
+  await db.collection("uids").doc(uid).set({call:k,admin:(k===ADMIN),at:now});
+  await db.collection("login").doc(k).set({email:email,uid:uid,n:n,at:now});
+  if(old&&old.uid){ try{ await db.collection("uids").doc(old.uid).delete(); }catch(e){ console.error(e); } }   /* 예전 번호는 더는 못 쓴다 */
+  loginMap[k]={email:email,uid:uid,n:n,at:now};
+  return pin;
+}
+function showPinOut(k,pin){
+  var nm=(roster[k]&&roster[k].name)||"";
+  var msg="[RC Seoul NDRT 포털] "+(nm?nm+" 님 ":"")+"보안번호 안내\n콜사인: "+k+"\n보안번호: "+pin
+    +"\n접속: https://hl0frc.github.io/RCSEOUL/\n로그인 후 오른쪽 위 [번호 변경]에서 본인 번호로 바꿀 수 있습니다. 다른 사람에게 알려 주지 마세요.";
+  $("pinOutText").textContent=msg; $("pinOut").hidden=false;
+  $("pinOutCopy").onclick=function(){ sendCopy(msg,"안내 문구를 복사했습니다. 본인에게만 보내 주세요"); };
+  $("pinOut").scrollIntoView({block:"center",behavior:"smooth"});
+}
+$("pinOutClose").addEventListener("click",function(){ $("pinOut").hidden=true; $("pinOutText").textContent=""; });
+
 $("memList").addEventListener("click",async function(e){
-  var t=e.target.closest("[data-medit],[data-mdel]");
+  var t=e.target.closest("[data-medit],[data-mdel],[data-mpin]");
   if(!t)return;
   if(t.dataset.medit){
     var k=t.dataset.medit, m=roster[k]||{};
     $("mCall").value=k; $("mName").value=m.name||"";
-    $("mBirth").value=m.birth||""; $("mPhone").value=m.phone||""; $("mDmr").value=m.dmr||""; $("mNode").value=m.node||""; $("mRoom").value=m.room||"";
-    $("mRole").value=roleOf(k);
+    $("mDmr").value=m.dmr||""; $("mNode").value=m.node||""; $("mRoom").value=m.room||"";
+    $("mRole").value=roleOf(k); $("mBirth").value=""; $("mPhone").value="";
+    try{ var s=await db.collection("private").doc(k).get(); var p=docExists(s)?(s.data()||{}):{}; $("mBirth").value=p.birth||""; $("mPhone").value=p.phone||""; }catch(err){ console.error(err); }
     $("mCall").scrollIntoView({block:"center",behavior:"smooth"});
     toast("고친 뒤 [봉사원 등록]을 누르면 덮어씁니다");
     return;
   }
-  var key=t.dataset.mdel;
-  if(delArm!==key){
-    delArm=key; t.textContent="삭제 확인";
-    setTimeout(function(){ if(delArm===key){ delArm=""; renderMembers(); } },5000);
+  if(t.dataset.mpin){
+    var pk=t.dataset.mpin;
+    if(pinArm!==pk){ pinArm=pk; renderMembers(); setTimeout(function(){ if(pinArm===pk){ pinArm=""; renderMembers(); } },5000); return; }
+    pinArm=""; t.disabled=true; t.textContent="발급 중…";
+    try{ var pin=await issuePin(pk); renderMembers(); showPinOut(pk,pin); }
+    catch(err){ console.error(err); renderMembers(); toast(authErr(err).replace("로그인","번호 발급")); }
     return;
   }
+  var key=t.dataset.mdel;
+  if(key===meCall)return;
+  if(delArm!==key){ delArm=key; renderMembers(); setTimeout(function(){ if(delArm===key){ delArm=""; renderMembers(); } },5000); return; }
   delArm="";
   try{
+    var L=loginMap[key];
+    if(L&&L.uid){ try{ await db.collection("uids").doc(L.uid).delete(); }catch(e1){ console.error(e1); } }
+    try{ await db.collection("login").doc(key).delete(); }catch(e2){ console.error(e2); }
+    try{ await db.collection("private").doc(key).delete(); }catch(e3){ console.error(e3); }
     await db.collection("members").doc(key).delete();
-    delete roster[key]; renderMembers(); updateGateNote();
-    toast(key+" 등록을 삭제했습니다");
-  }catch(err){
-    console.error(err); renderMembers();
-    toast("삭제에 실패했습니다");
-  }
+    delete roster[key]; delete loginMap[key]; renderMembers();
+    toast(key+" 등록을 삭제했습니다. 이 콜사인은 더 이상 로그인할 수 없습니다");
+  }catch(err){ console.error(err); renderMembers(); toast("삭제에 실패했습니다"); }
 });
 
 /* ───── 서명 패드 ───── */
@@ -1396,7 +1614,13 @@ function crop(c){
 }
 
 /* ───── 위임장 문서 ───── */
+/* 생년월일·연락처는 본인, 총무, 수임자(회장)에게만 보인다 */
+function canSeePriv(r){ return !!meCall&&(isAdmin||r.byCall===meCall||r.call===meCall||roleOf(meCall)==="회장"||meCall==="DS1CLF"); }
+function maskB(s){ s=String(s||""); return s?s.slice(0,2)+"●●●●":""; }
+function maskP(s){ s=String(s||""); return s?s.replace(/\d(?=\d{0,3}$)/g,"●"):""; }
+function canWithdraw(r){ return !!meCall&&(isAdmin||r.byCall===meCall||r.call===meCall); }
 function sheet(r){
+  if(!canSeePriv(r)){ var c={}; for(var k in r)c[k]=r[k]; c.birth=maskB(r.birth); c.phone=maskP(r.phone); r=c; }
   var dt="";
   if(r.signDate){var p=String(r.signDate).split(".");
     dt=esc(p[0]||"")+"년 &nbsp;&nbsp;&nbsp;"+esc(p[1]||"")+"월 &nbsp;&nbsp;&nbsp;"+esc(p[2]||"")+"일";}
@@ -1612,16 +1836,11 @@ function render(){
         +'<span class="seq" data-view="'+esc(r.id)+'">'+(list.length-i)+'</span>'
         +'<div class="body" data-view="'+esc(r.id)+'">'
           +'<div class="nm">'+esc(r.name)+(r.call?'<span class="cs"> ('+esc(r.call)+')</span>':"")+'</div>'
-          +'<div class="meta">'+esc(r.year)+'년 '+esc(r.month)+'월 위임 · 생년 '+esc(r.birth)+(r.reason?" · "+esc(r.reason):"")+'</div>'
+          +'<div class="meta">'+esc(r.year)+'년 '+esc(r.month)+'월 위임'+(canSeePriv(r)&&r.birth?' · 생년 '+esc(r.birth):'')+(r.reason?" · "+esc(r.reason):"")+'</div>'
           +'<div class="when">제출 '+esc(r.atStr||"")+'</div>'
         +'</div>'
         +'<div class="acts">'
-          +'<button class="btn btn-s" type="button" data-wd="'+esc(r.id)+'">철회</button>'
-          +'<div class="verify" data-vf="'+esc(r.id)+'" hidden>'
-            +'<input class="vinp" type="text" inputmode="numeric" maxlength="6" placeholder="생년월일 6자리" data-vi="'+esc(r.id)+'" aria-label="본인 확인 생년월일">'
-            +'<button class="btn btn-s pri" type="button" data-ok="'+esc(r.id)+'">확인</button>'
-            +'<button class="btn btn-s" type="button" data-no="'+esc(r.id)+'">취소</button>'
-          +'</div>'
+          +(canWithdraw(r)?'<button class="btn btn-s" type="button" data-wd="'+esc(r.id)+'">'+(wdArm===r.id?'철회 확인':'철회')+'</button>':'')
         +'</div></div>';
     }).join("");
   }
@@ -1629,7 +1848,7 @@ function render(){
 }
 
 $("list").addEventListener("click",async function(e){
-  var t=e.target.closest("[data-view],[data-wd],[data-ok],[data-no]");
+  var t=e.target.closest("[data-view],[data-wd]");
   if(!t)return;
   if(t.dataset.view){
     var r=rows.filter(function(x){return x.id===t.dataset.view;})[0];
@@ -1637,33 +1856,15 @@ $("list").addEventListener("click",async function(e){
     return;
   }
   if(t.dataset.wd){
-    document.querySelectorAll("[data-vf]").forEach(function(v){v.hidden=true;});
-    var box=document.querySelector('[data-vf="'+t.dataset.wd+'"]');
-    if(box){box.hidden=false;var inp=box.querySelector("[data-vi]");if(inp)inp.focus();}
-    return;
-  }
-  if(t.dataset.no){
-    var b=document.querySelector('[data-vf="'+t.dataset.no+'"]');if(b)b.hidden=true;
-    return;
-  }
-  if(t.dataset.ok){
-    var id=t.dataset.ok;
-    var row=rows.filter(function(x){return x.id===id;})[0];
-    var inp2=document.querySelector('[data-vi="'+id+'"]');
-    var v=digits(inp2?inp2.value:"");
-    if(!row)return;
-    if(v.length!==6){toast("생년월일 6자리를 입력해 주세요 (예: 800101)");return;}
-    if(v!==digits(row.birth).slice(-6)){toast("생년월일이 일치하지 않습니다");return;}
-    t.disabled=true;
+    var id=t.dataset.wd,row=rows.filter(function(x){return x.id===id;})[0];
+    if(!row||!canWithdraw(row))return;
+    if(wdArm!==id){ wdArm=id; render(); setTimeout(function(){ if(wdArm===id){ wdArm=""; render(); } },5000); return; }
+    wdArm=""; t.disabled=true;
     try{
       await db.collection("proxies").doc(id).delete();
+      rows=rows.filter(function(x){ return x.id!==id; }); render();
       toast(row.name+" 님의 위임장을 철회했습니다");
-      await refresh();
-    }catch(err){
-      console.error(err);
-      toast(err&&err.code==="invalid_argument"?"철회 권한이 없습니다. 회장/총무에게 문의하세요":"철회에 실패했습니다");
-      t.disabled=false;
-    }
+    }catch(err){ console.error(err); toast("철회에 실패했습니다"); t.disabled=false; }
   }
 });
 
@@ -1731,15 +1932,16 @@ async function refresh(){
     return false;
   }
 }
-function startPolling(){
-  if(pollTimer)return;
-  pollTimer=setInterval(function(){ if(!document.hidden&&db){ refresh(); Object.keys(D).forEach(loadCol); } },20000);
-}
-document.addEventListener("visibilitychange",function(){ if(!document.hidden&&db)refresh(); });
+/* v6.0: 20초마다 전체를 다시 읽던 방식은 없앴다(무료 읽기 한도 초과 원인). 실시간 반영만 쓴다 */
+document.addEventListener("visibilitychange",function(){ if(!document.hidden&&db&&meCall&&!unsub)refresh(); });
 
 /* Firebase 연결 — 응답이 없어도 화면이 멈추지 않도록 시간제한을 둔다 */
 function openDb(ms){
-  var asked=(window.__fsReady||Promise.resolve(null)).catch(function(e){ console.error(e); return null; });
+  /* Firebase 모듈은 이 스크립트보다 늦게 실행되므로, 준비될 때까지 기다린다 */
+  var asked=new Promise(function(res){
+    var t0=Date.now();
+    (function chk(){ if(window.__fsReady)res(window.__fsReady); else if(Date.now()-t0>ms)res(null); else setTimeout(chk,50); })();
+  }).then(function(p){ return p; }).then(function(d){ AUTH=window.__fbAuth||null; return d; }).catch(function(e){ console.error(e); return null; });
   return Promise.race([asked,new Promise(function(res){ setTimeout(function(){res("TIMEOUT");},ms); })]);
 }
 
@@ -1760,36 +1962,46 @@ async function connect(){
       showRetry(true); return false;
     }
     db=got;
-    var ok=await refresh();
-    await loadRoster();
-    watchAll();
-    tryRestore();
-    startPolling();
-    if(!unsubM){
-      try{
-        unsubM=db.collection("members").onSnapshot(function(snap){
-          absorbRoster(snap.docs);
-        },function(e){ console.error(e); unsubM=null; });
-      }catch(e){ console.error(e); }
+    wire(true,"서버 연결됨 · 로그인 대기");
+    updateGateNote();
+    if(!authHooked&&AUTH){
+      authHooked=true;
+      AUTH.onChange(function(uid){
+        if(!uid){ if(meCall)clearSession(); return; }
+        if(authBusy||meCall)return;
+        authBusy=true;
+        afterAuth().catch(function(e){ console.error(e); gmsg(authErr(e)); }).then(function(){ authBusy=false; });
+      });
     }
-    if(!unsub){
-      try{
-        unsub=db.collection("proxies").onSnapshot(function(snap){
-          absorb(snap.docs);
-          wire(true,"전원 공유 중 · 실시간");
-          showRetry(false);
-        },function(err){
-          console.error(err);
-          unsub=null;
-          wire(true,err&&err.code==="revoked"?"접근 권한이 해제되었습니다":"전원 공유 중 · 15초마다 자동 확인");
-        });
-      }catch(e){ console.error(e); }
-    }
-    me=window.__uid||"";
-    return ok;
+    return true;
   } finally { connecting=false; }
 }
-$("btnRetry").addEventListener("click",function(){ connect(); });
+var authHooked=false;
+/* 로그인한 회원에게만 자료를 연결한다 */
+function startData(){
+  if(dataOn||!db)return; dataOn=true;
+  refresh(); watchAll();
+  if(!unsubM){
+    try{ unsubM=db.collection("members").onSnapshot(function(snap){ absorbRoster(snap.docs); },function(e){ console.error(e); unsubM=null; }); }catch(e){ console.error(e); }
+  }
+  if(!unsub){
+    try{
+      unsub=db.collection("proxies").onSnapshot(function(snap){
+        absorb(snap.docs); wire(true,"전원 공유 중 · 실시간"); showRetry(false);
+      },function(err){ console.error(err); unsub=null; wire(false,"자료를 받지 못했습니다"+(err&&err.code?" ("+err.code+")":"")); showRetry(true); });
+    }catch(e){ console.error(e); }
+  }
+}
+function stopData(){
+  dataOn=false;
+  [unsub,unsubM].forEach(function(f){ try{ if(f)f(); }catch(e){} }); unsub=null; unsubM=null;
+  Object.keys(unsubP).forEach(function(k){ try{ if(unsubP[k])unsubP[k](); }catch(e){} unsubP[k]=null; });
+  Object.keys(D).forEach(function(k){ D[k]=[]; });
+  rows=[]; roster={}; rosterLoaded=false;
+  render(); renderMembers(); renderPortal();
+  wire(!!db,db?"서버 연결됨 · 로그인 대기":"접속 확인 중…");
+}
+$("btnRetry").addEventListener("click",function(){ if(meCall){ stopData(); startData(); loadRoster(); } else connect(); });
 
 /* ═════════ 포털: 현황·활동계획·사진·링크·연락처·접속기록 ═════════ */
 var EDIT_ROLES=["회장","총무","기술팀장","구호팀장","드론팀장"];
@@ -1825,17 +2037,20 @@ function take(name,docs){
   D[name]=docs.map(function(d){ var o=d.data()||{}; o.id=d.id; return o; });
   renderPortal();
 }
+function colRef(name){
+  if(name==="logs"){ var d=new Date(); d.setDate(d.getDate()-35); return db.collection("logs").since("at",d.toISOString()); }
+  return db.collection(name);
+}
 async function loadCol(name){
-  if(!db)return;
-  try{ var q=await db.collection(name).get(); take(name,q.docs); }
+  if(!db||!meCall&&!dataOn)return;
+  try{ var q=await colRef(name).get(); take(name,q.docs); }
   catch(e){ console.error("읽기 실패",name,e); }
 }
 function watchAll(){
   Object.keys(D).forEach(function(name){
-    loadCol(name);
     if(unsubP[name])return;
     try{
-      unsubP[name]=db.collection(name).onSnapshot(function(q){ take(name,q.docs); },
+      unsubP[name]=colRef(name).onSnapshot(function(q){ take(name,q.docs); },
         function(e){ console.error(e); unsubP[name]=null; });
     }catch(e){ console.error(e); }
   });
