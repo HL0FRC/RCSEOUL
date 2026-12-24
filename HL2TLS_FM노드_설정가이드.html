@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<meta http-equiv="Pragma" content="no-cache">
+<meta http-equiv="Expires" content="0">
+<title>HL2TLS FM 노드 설정 가이드 v1.2</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;700;900&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#1f2937;--navy:#1e3a5f;--navy2:#2c5282;--line:#cbd5e1;--bg:#f1f5f9;--card:#fff;--soft:#e8eef7;--warn-bg:#fff4d6;--warn:#7a4b00;--ok-bg:#e3f4e8;--ok:#14532d;--bad-bg:#fde8e8;--bad:#7f1d1d;--hl:#ffe08a}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:64px}
+body{margin:0;font-family:'Noto Sans KR',sans-serif;font-size:.875rem;line-height:1.6;color:var(--ink);background:var(--bg);-webkit-text-size-adjust:100%}
+@media (min-width:768px){body{font-size:1rem}}
+.wrap{max-width:1100px;margin:0 auto;padding:0 8px}
+header.cover{background:var(--navy);color:#fff;margin:8px auto;max-width:1100px;border-radius:10px;padding:14px 12px}
+header.cover h1{margin:0 0 4px;font-size:1.35rem;font-weight:900;color:#fff}
+header.cover p{margin:0;color:#e2e8f0}
+.badge{display:inline-block;background:#fff;color:var(--navy);font-weight:700;border-radius:20px;padding:0 10px;margin-right:6px;font-size:.875rem}
+nav.nav{position:sticky;top:0;z-index:20;background:#fff;border-bottom:1px solid var(--line)}
+.nav-inner{max-width:1100px;margin:0 auto;padding:6px 8px;display:flex;gap:6px;align-items:center;overflow-x:auto;white-space:nowrap}
+.nav-inner a{color:var(--navy);text-decoration:none;font-weight:500;padding:4px 10px;border-radius:16px;background:var(--soft);font-size:.875rem}
+.nav-inner a:hover,.nav-inner a:focus{background:var(--navy);color:#fff}
+.tog{margin-left:auto;border:1px solid var(--navy);background:#fff;color:var(--navy);border-radius:16px;padding:4px 12px;font:inherit;font-weight:700;cursor:pointer}
+section.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px;margin:8px 0}
+h2{margin:0 0 6px;font-size:1.15rem;color:var(--navy);font-weight:900;border-left:5px solid var(--navy2);padding-left:8px}
+h3{margin:10px 0 4px;font-size:1rem;color:var(--navy2);font-weight:700}
+p{margin:4px 0}
+ol,ul{margin:4px 0;padding-left:20px}
+li{margin:2px 0}
+table{border-collapse:collapse;width:100%;margin:6px 0}
+th,td{border:1px solid var(--line);padding:4px 8px;text-align:left;vertical-align:top}
+th{background:var(--soft);color:var(--navy);font-weight:700}
+.tbl{overflow-x:auto}
+.note,.warn,.ok,.bad{border-radius:8px;padding:6px 10px;margin:6px 0}
+.note{background:var(--soft);color:var(--navy)}
+.warn{background:var(--warn-bg);color:var(--warn)}
+.ok{background:var(--ok-bg);color:var(--ok)}
+.bad{background:var(--bad-bg);color:var(--bad)}
+.dlg{border:2px solid #64748b;border-radius:8px;background:#f8fafc;margin:8px 0;overflow:hidden;max-width:620px}
+.dlg .tb{background:#334155;color:#fff;padding:3px 10px;font-weight:700}
+.dlg .bd{padding:8px 10px}
+.row{display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:3px 6px;border-radius:6px;margin:2px 0}
+.row .k{min-width:150px;font-weight:500}
+.row .v{background:#fff;border:1px solid #94a3b8;border-radius:4px;padding:0 8px;min-width:140px}
+.row.sel{background:var(--hl);outline:2px solid #c98a00}
+.row.sel .k{font-weight:900}
+.mu{display:flex;flex-wrap:wrap;gap:4px;margin:6px 0}
+.mu span{border:1px solid #94a3b8;background:#fff;border-radius:4px;padding:0 8px}
+.mu span.sel{background:var(--hl);outline:2px solid #c98a00;font-weight:700}
+.btns{display:flex;gap:6px;justify-content:flex-end;margin-top:6px}
+.btns span{border:1px solid #64748b;background:#e2e8f0;border-radius:4px;padding:0 14px}
+.btns span.sel{background:var(--hl);outline:2px solid #c98a00;font-weight:700}
+.step{display:inline-block;background:var(--navy);color:#fff;border-radius:50%;width:22px;height:22px;text-align:center;line-height:22px;font-weight:700;font-size:.875rem;margin-right:4px}
+code,.kbd{background:#e2e8f0;border-radius:4px;padding:0 5px;font-family:'Noto Sans KR',monospace;font-weight:500}
+.chk li{list-style:none;margin-left:-18px}
+.chk li::before{content:"☐ "}
+.fill{border-bottom:1px dashed #64748b;display:inline-block;min-width:120px}
+footer{text-align:center;color:#475569;padding:10px 8px 20px}
+body.pc .wrap{max-width:1100px}
+body.m .wrap{max-width:480px}
+body.m header.cover{max-width:464px}
+body.m .nav-inner{max-width:480px}
+@media print{nav.nav{display:none}}
+.fig{margin:6px 0}.fig img{width:100%;height:auto;border:1px solid var(--line);border-radius:6px;display:block}.fig figcaption{color:#475569;font-size:.875rem;margin-top:2px}
+.go{display:inline-block;background:var(--hl);border-radius:4px;padding:0 6px;font-weight:700}
+</style>
+</head>
+<body class="m">
+<header class="cover"><h1>HL2TLS FM 노드 설정 가이드</h1><p><span class="badge">v1.2</span>WIRES-X · HRI-200 · FTM-510D / 실제 화면 기준 메뉴별 설정 · 대한적십자사 서울특별시지사 재난대응봉사회 RC-NET</p></header>
+<nav class="nav"><div class="nav-inner"><a href="#s0">0 준비</a><a href="#s2">2 포트</a><a href="#s3">3 진입</a><a href="#s4">4 Transceiver</a><a href="#s5">5 Preset</a><a href="#s6">6 Node</a><a href="#s7">7 Room</a><a href="#s8">8 Location</a><a href="#s9">9 HRI-200</a><a href="#s10">10 Call</a><a href="#s11">11 General</a><a href="#s12">12 Sound</a><a href="#s13">13 List</a><a href="#s14">14 Log</a><a href="#s15">15 오디오</a><a href="#s16">16 시험</a><a href="#s17">17 문제해결</a><a href="#s18">18 체크</a><button class="tog" id="tog" type="button">PC 화면</button></div></nav>
+<main class="wrap">
+<section class="card" id="s0">
+<h2>0. 준비물과 전제</h2>
+<div class="tbl"><table><tr><th style="width:34%">항목</th><th>내용</th></tr><tr><td>HRI-200</td><td>본체 뒷면 <b>S/N 스티커</b> 확인</td></tr><tr><td>케이블</td><td>CT-174(10핀) → RADIO 1 / USB 케이블 → PC</td></tr><tr><td>무전기</td><td>FTM-510D (화면상 DST: JPN FW, F/W 1.03)</td></tr><tr><td>승인 메일</td><td>YAESU에서 받은 <b>Node ID(DTMF ID), Room ID</b></td></tr><tr><td>배정 주파수</td><td>HL2TLS 노드용 FM 주파수</td></tr><tr><td>PC</td><td>Windows 10/11, USB 포트 1개</td></tr></table></div><div class="warn"><b>Windows 11 주의:</b> 스마트 앱 컨트롤(Smart App Control)이 켜져 있으면 설치 중 “이 앱의 일부가 차단됨” 오류가 날 수 있습니다. 끄면 다시 켤 수 없으니 신중히 결정하세요.</div>
+</section>
+<section class="card" id="s1">
+<h2>1. 설치 순서</h2>
+<ol><li><b>HRI-200 드라이버</b> 먼저 설치 (USB는 아직 연결하지 않음)</li><li><b>WIRES-X 소프트웨어</b> 설치</li><li>PC <b>재부팅</b></li><li>재부팅 후 HRI-200을 USB로 연결하고 CT-174로 무전기에 연결</li></ol><div class="note">순서: <b>소프트웨어 먼저 → 무전기 나중</b>.</div>
+</section>
+<section class="card" id="s2">
+<h2>2. HRI-200 포트 연결과 실행</h2>
+<div class="tbl"><table><tr><th style="width:22%">단자</th><th style="width:56%">용도</th><th>HL2TLS</th></tr><tr><td><b>RADIO 1</b></td><td>주 연결(음성 채널). 무전기 뒷면 <b>DATA 단자</b>와 CT-174(10핀↔10핀)</td><td><b>여기에 연결</b></td></tr><tr><td>RADIO 2</td><td>C4FM 디지털 <b>두 번째 무전기</b>(프리셋 검색용) 전용</td><td>비워 둠</td></tr><tr><td>USB</td><td>PC 연결 겸 전원(Type B 쪽이 HRI-200)</td><td>PC에 연결</td></tr><tr><td>MONITOR</td><td>노드 송신음 확인용 3.5mm 잭</td><td>선택</td></tr></table></div><div class="ok">무전기 1대 구성: <b>RADIO 1 ↔ 무전기 DATA 단자(CT-174)</b>. RADIO 2는 사용하지 않습니다.</div><ol><li>무전기 전원을 켤 때 <span class="kbd">GM</span> + <span class="kbd">D/X</span>를 함께 눌러 <b>HRI-200</b> 표시 확인</li><li>PC에서 WIRES-X 실행 → COM 포트 선택 창이 나오면 HRI-200 포트 선택</li></ol><div class="note">무전기는 별도 DC 13.8V로 전원을 공급하고, 연결 전에 전원을 끕니다.</div>
+</section>
+<section class="card" id="s3">
+<h2>3. 설정 화면 들어가기</h2>
+<p><span class="go">File → Settings</span> 를 엽니다. 왼쪽 트리에서 항목을 고르고 값을 바꾼 뒤 <b>Apply</b>, 모두 끝나면 <b>OK</b>.</p><div class="tbl"><table><tr><th style="width:26%">대분류</th><th>하위 항목 (이 문서 장)</th></tr><tr><td>Device settings</td><td>Transceiver (4장) · Transceiver settings (Preset CH) (5장)</td></tr><tr><td>Personal settings</td><td>Node settings (6장) · Round QSO room settings (7장) · Location settings (8장)</td></tr><tr><td>Property</td><td>HRI-200 setup (9장) · Call settings (10장) · General settings (11장) · Sound settings (12장) · Make list file (13장) · Log file settings (14장)</td></tr></table></div><div class="note">장 번호 순서대로 하나씩 진행하세요. 각 장의 사진은 실제 HL2TLS 화면이며, 장비 시리얼 번호는 가렸습니다. 처음 실행할 때 나오는 <b>WIRES ID Activation</b> 창(Serial/Radio ID, DTMF ID Node/Room, CallSign, User ID, City/State/Country)은 승인 메일 값을 입력하고 ID Entry를 누르면 되며, 이 값이 6장 Node settings에 표시됩니다.</div><div class="bad"><b>“Serial number/Radio ID and DTMF ID do not match”</b> → ① S/N 오타(0과 O) ② Node ID가 이 S/N으로 등록된 번호인지 메일 확인 ③ 다른 장비 번호가 아닌지 ④ 그래도 안 되면 YAESU에 등록 정보 확인 요청</div>
+</section>
+<section class="card" id="s4">
+<h2>4. Device settings → Transceiver</h2>
+<figure class="fig"><a href="hl2tls_img/xcvr.jpg" target="_blank" rel="noopener"><img src="hl2tls_img/xcvr.jpg" alt="Transceiver 화면"></a><figcaption>Transceiver 화면 (누르면 크게 보임)</figcaption></figure><div class="tbl"><table><tr><th style="width:30%">항목</th><th style="width:22%">설정</th><th>기능</th></tr><tr><td>Transceiver / DST / F/W version</td><td>FTM-510D / JPN FW / 1.03</td><td>연결된 무전기 기종·펌웨어 표시(수정 불가)</td></tr><tr><td>Modulation</td><td><b>RX:FM – TX:FM</b></td><td>아날로그 FM 운용. 회색이면 ONLINE 중이라 잠긴 상태</td></tr><tr><td>Narrow Deviation</td><td>☐</td><td>협대역 변조. 사용 안 함</td></tr><tr><td>C4FM detect</td><td>비움</td><td>디지털 운용 때 신호 감지 방식. 아날로그는 사용 안 함</td></tr><tr><td>Power</td><td><b>Low</b></td><td>송신 출력. 휴대용 박스는 저출력</td></tr><tr><td>Hide frequency</td><td>☐</td><td>체크하면 노드 목록에서 주파수를 숨김</td></tr><tr><td>Frequency</td><td><b>배정 주파수</b> (화면: 145.620)</td><td>노드 운용 주파수. 무전기와 같아야 함</td></tr><tr><td>DG-ID</td><td>00 (회색)</td><td>디지털 그룹 ID. 아날로그에서는 사용 안 함</td></tr><tr><td>Analog SQL</td><td><b>NoTone</b></td><td>NoTone / Tone SQL / DCS 중 선택. 톤 없이 운용</td></tr><tr><td>Tone SQL (88.5)</td><td>NoTone이면 무시</td><td>Tone SQL을 고를 때만 적용되는 톤 주파수</td></tr><tr><td>DCS (023)</td><td>NoTone이면 무시</td><td>DCS를 고를 때만 적용되는 코드</td></tr><tr><td>Offset / Reverse</td><td>비움 / ☐</td><td>리피터용 오프셋. 단신(simplex)은 비움</td></tr><tr><td>Uplink(Rx) / Downlink(Tx)</td><td>같은 값 (145.620 / 145.620)</td><td>수신·송신 주파수. 같으면 단신 운용</td></tr></table></div><div class="warn">ONLINE 중에는 Modulation을 바꿀 수 없습니다. OFFLINE → File → Exit → 무전기 전원 OFF → 재시작 후 변경하세요.</div><div class="note">HL2TLS와 LFC(여의도)가 같은 145.620이면 통달 범위가 겹칠 때 간섭이 납니다. 배정 주파수를 확인하세요.</div>
+</section>
+<section class="card" id="s5">
+<h2>5. Device settings → Transceiver settings (Preset CH)</h2>
+<figure class="fig"><a href="hl2tls_img/preset.jpg" target="_blank" rel="noopener"><img src="hl2tls_img/preset.jpg" alt="Preset CH 화면"></a><figcaption>Preset CH 화면 (누르면 크게 보임)</figcaption></figure><div class="tbl"><table><tr><th style="width:30%">항목</th><th style="width:22%">설정</th><th>기능</th></tr><tr><td>Operation mode</td><td><b>OFF</b></td><td>다른 채널을 함께 탐색하는 기능(무전기 2대 또는 듀얼수신). 쓰지 않음</td></tr><tr><td>Dual Receive</td><td>1sec (회색)</td><td>듀얼수신 전환 주기. Dual Rcv일 때만 사용</td></tr><tr><td>Transceiver / DST / F/W version</td><td>비움</td><td>프리셋용 무전기 정보(표시만)</td></tr><tr><td>C4FM detect · Narrow Deviation · Power</td><td>회색</td><td>프리셋 채널용. 사용 안 함</td></tr><tr><td>Frequency Information</td><td>145.620 / DG-ID 00 (회색)</td><td>OFF일 때는 무시</td></tr></table></div><div class="ok">이 화면은 <b>Operation mode = OFF</b>만 확인하고 넘어갑니다.</div>
+</section>
+<section class="card" id="s6">
+<h2>6. Personal settings → Node settings</h2>
+<figure class="fig"><a href="hl2tls_img/node.jpg" target="_blank" rel="noopener"><img src="hl2tls_img/node.jpg" alt="Node settings 화면(시리얼 번호 가림)"></a><figcaption>Node settings 화면(시리얼 번호 가림) (누르면 크게 보임)</figcaption></figure><div class="tbl"><table><tr><th style="width:30%">항목</th><th style="width:22%">설정</th><th>기능</th></tr><tr><td>Serial/Radio ID</td><td>자동 표시(수정 불가)</td><td>HRI-200 시리얼 번호. 스티커와 같은지만 확인</td></tr><tr><td>DTMF ID</td><td>자동 표시(수정 불가)</td><td>메일의 Node ID(5자리). 핸디에서 #+번호로 이 노드를 부를 때 사용</td></tr><tr><td>CallSign</td><td><b>HL2TLS</b></td><td>노드 호출부호. 목록에 표시</td></tr><tr><td>User ID</td><td>HL2TLS-ND2</td><td>디지털 접속용 이름. 바꾸려면 <b>User ID change</b> 버튼 (Style: Open/GM, News setting: ALL OK/Download only/QSO only)</td></tr><tr><td>City / State / Country</td><td>Bucheon-si / Gyeonggi-do / Korea</td><td>설치 지역. 목록에 표시</td></tr><tr><td>Comment</td><td><b>Korean Red Cross Seoul NDRT</b> 입력</td><td>목록에 표시되는 설명(현재 비어 있음)</td></tr><tr><td>Confidential ID</td><td>☐</td><td>체크하면 서버 목록에서 노드를 숨김</td></tr><tr><td>QSL exchange</td><td>☐</td><td>QSL 카드 이미지(320×240 bmp) 교환. 사용 안 함</td></tr><tr><td>Get info. text</td><td>비움(선택)</td><td>상대가 Get Info로 조회할 때 보이는 문구(최대 200자)</td></tr></table></div><div class="note">Comment를 입력했으면 <b>Apply</b>를 누르세요.</div>
+</section>
+<section class="card" id="s7">
+<h2>7. Personal settings → Round QSO room settings</h2>
+<figure class="fig"><a href="hl2tls_img/t01.jpg" target="_blank" rel="noopener"><img src="hl2tls_img/t01.jpg" alt="Round QSO room settings 화면"></a><figcaption>Round QSO room settings 화면 (누르면 크게 보임)</figcaption></figure><div class="tbl"><table><tr><th style="width:30%">항목</th><th style="width:22%">설정</th><th>기능</th></tr><tr><td>Room ID / DTMF ID</td><td>HL2TLS-ROOM2 / 배정 번호(그대로)</td><td>이 노드에 배정된 룸 정보. 수정하지 않음</td></tr><tr><td><b>Setup</b> 버튼</td><td><b>누르지 않음</b></td><td>누르면 HL2TLS 자체 룸을 엽니다(Room Active)</td></tr><tr><td>Room Name / Comment</td><td>비움</td><td>룸 목록에 표시되는 이름·설명</td></tr><tr><td>Confidential ID</td><td>☐</td><td>룸 비공개</td></tr><tr><td>QSL exchange / Room information</td><td>☐ / 비움</td><td>룸 QSL 이미지 / 룸 안내(최대 200자)</td></tr></table></div><div class="warn">RC-NET은 DS0ARC 룸(48182)에 접속하는 방식입니다. HL2TLS는 이 화면을 <b>바꾸지 않고</b> 다음으로 넘어갑니다.</div>
+</section>
+<section class="card" id="s8">
+<h2>8. Personal settings → Location settings</h2>
+<figure class="fig"><a href="hl2tls_img/t02.jpg" target="_blank" rel="noopener"><img src="hl2tls_img/t02.jpg" alt="Location settings 화면"></a><figcaption>Location settings 화면 (누르면 크게 보임)</figcaption></figure><div class="tbl"><table><tr><th style="width:30%">항목</th><th style="width:22%">설정</th><th>기능</th></tr><tr><td>Latitude (Degree/Minute/Second, North/South)</td><td>설치 장소 좌표(선택)</td><td>노드 위도. 화면은 임시값 1°1′1″ North</td></tr><tr><td>Longitude (Degree/Minute/Second, East/West)</td><td>설치 장소 좌표(선택)</td><td>노드 경도. 화면은 임시값 1°1′1″ East</td></tr><tr><td>Read GPS Data</td><td>필요 시</td><td>GPS 내장 무전기에서 현재 위치를 읽어옴(고정국은 불필요)</td></tr><tr><td>Show position data</td><td><b>☐</b></td><td>체크하면 위치가 서버 목록과 연결된 디지털 노드에 공개됨</td></tr></table></div><div class="note">위치 공개가 필요 없으면 <b>Show position data는 체크하지 않습니다.</b> 좌표는 그대로 두어도 됩니다.</div>
+</section>
+<section class="card" id="s9">
+<h2>9. Property → HRI-200 setup</h2>
+<figure class="fig"><a href="hl2tls_img/t03.jpg" target="_blank" rel="noopener"><img src="hl2tls_img/t03.jpg" alt="HRI-200 setup 화면"></a><figcaption>HRI-200 setup 화면 (누르면 크게 보임)</figcaption></figure><div class="ok">FTM 시리즈(10핀)는 <b>화면의 기본값 그대로</b> 둡니다. 아래는 각 항목의 의미입니다.</div><div class="tbl"><table><tr><th style="width:32%">항목</th><th style="width:16%">기본(현재)</th><th>기능</th></tr><tr><td>SQL Active</td><td>High</td><td>스켈치 신호 극성. 스켈치가 닫혔는데 LOCAL 표시등이 계속 켜지면 Low</td></tr><tr><td>RXin Select</td><td>RX12</td><td>수신 입력 단자 선택(RX12/RX96)</td></tr><tr><td>RX12 Input / RX96 Input</td><td>High / High</td><td>입력 레벨</td></tr><tr><td>PTT Active</td><td>Low</td><td>송신 신호 극성. 송신 안 하는데 ON-AIR가 계속 초록이면 High</td></tr><tr><td>TXout Gain</td><td>TX12</td><td>송신 출력 단자(TX12/TX96)</td></tr><tr><td>De-emphasis · RX Filter</td><td>☐</td><td>수신 음성 고역 감쇠 · 필터</td></tr><tr><td>Audio Mute SW(SQL)</td><td>☐</td><td>SQL 단자와 수신 음성 스위치 연동</td></tr><tr><td>MIC BOOST(MAMP)</td><td>☐</td><td>아주 작은 입력용 증폭. 소리가 깨질 수 있음</td></tr><tr><td>Pre-emphasis · Tx Filter</td><td>☐</td><td>송신 음성 고역 강조 · 필터</td></tr><tr><td>DTMF Mute mode</td><td>OFF</td><td>DTMF 감지 중 아날로그 소리 차단 여부</td></tr><tr><td>DTMF detect Gain</td><td>Low</td><td>DTMF 인식 감도. #55555가 인식 안 되면 High</td></tr><tr><td>DTMF Call cancel (1~9, 0, *, #, A~D)</td><td>전체 선택</td><td>선택하지 않은 버튼은 DTMF 입력으로 인식하지 않음</td></tr><tr><td>HRI-200 Information</td><td>—</td><td>HRI-200 내부 설정값을 읽음</td></tr><tr><td>Write</td><td>—</td><td>바꾼 값을 HRI-200에 기록. <b>값을 바꿨을 때만</b> 누름</td></tr></table></div>
+</section>
+<section class="card" id="s10">
+<h2>10. Property → Call settings</h2>
+<figure class="fig"><a href="hl2tls_img/t05.jpg" target="_blank" rel="noopener"><img src="hl2tls_img/t05.jpg" alt="Call settings 화면"></a><figcaption>Call settings 화면 (누르면 크게 보임)</figcaption></figure><div class="tbl"><table><tr><th style="width:30%">항목</th><th style="width:22%">설정</th><th>기능</th></tr><tr><td>Round QSO Room connection</td><td><b>☑</b></td><td>ON: 요청이 오면 인터넷 룸에 연결, OFF: 거부</td></tr><tr><td>Accept calls while in Round QSO Rooms</td><td>☐</td><td>룸 접속 중 다른 노드 요청이 오면 룸을 끊고 받음</td></tr><tr><td>Back to Round QSO after disconnect</td><td>회색</td><td>위 항목이 ☐이면 회색(정상). 인터럽트 종료 후 이전 룸 복귀</td></tr><tr><td>Return to Room</td><td><b>☑</b></td><td>소프트웨어 시작 때마다 지정 룸에 자동 접속(상시 연결 유지)</td></tr><tr><td>Room ID</td><td><b>48182</b></td><td>자동 접속할 룸 번호(DS0ARC 룸)</td></tr><tr><td>DTMF #55555 (Return Room cancel) command</td><td><b>☑</b></td><td>핸디에서 #55555 → 자동복귀 <b>취소</b>(다른 곳과 연결할 때), 한 번 더 보내면 복귀</td></tr></table></div><div class="warn"><b>#55555는 접속 명령이 아니라 “복귀 취소” 명령입니다.</b> 평소에는 Return to Room 때문에 자동으로 룸에 연결되어 있습니다.</div>
+</section>
+<section class="card" id="s11">
+<h2>11. Property → General settings</h2>
+<figure class="fig"><a href="hl2tls_img/t06.jpg" target="_blank" rel="noopener"><img src="hl2tls_img/t06.jpg" alt="General settings 화면"></a><figcaption>General settings 화면 (누르면 크게 보임)</figcaption></figure><div class="tbl"><table><tr><th style="width:30%">항목</th><th style="width:22%">설정</th><th>기능</th></tr><tr><td>Unlimited TOT</td><td>☐</td><td>체크하면 연결 시간 제한 없음</td></tr><tr><td>TOT (TimeOut Timer)</td><td>10 min (5~60)</td><td>자동 끊김까지의 시간. Return to Room 룸에는 적용되지 않음</td></tr><tr><td>Connect request message</td><td>☐</td><td>접속 중 요청이 오면 안내방송</td></tr><tr><td>Room IN/OUT</td><td>☐</td><td>룸에 노드가 들어오고 나갈 때 안내방송</td></tr><tr><td>Room logon node info</td><td>☐</td><td>룸 접속 안내에 접속 노드 수를 추가</td></tr><tr><td>DTMF#66666</td><td><b>☑ 권장</b></td><td>#66666를 받으면 상태 안내를 송신</td></tr><tr><td>DTMF#55555</td><td><b>☑ 권장</b></td><td>#55555를 받으면 취소·복귀 안내를 송신(귀로 상태 확인)</td></tr><tr><td>DTMF * Disconnect</td><td><b>☑ 권장</b></td><td>*를 #99999와 같이 접속 해제로 처리</td></tr><tr><td>Remote control / Password</td><td>☐ / 비움</td><td>원격 감시 프로그램(WIRESMON-X) 접속 허용 여부와 암호</td></tr></table></div><div class="note">안내 음성은 영어 합성음(Sound settings의 Voice)입니다. 체크를 바꿨으면 <b>Apply</b>.</div>
+</section>
+<section class="card" id="s12">
+<h2>12. Property → Sound settings</h2>
+<figure class="fig"><a href="hl2tls_img/t07.jpg" target="_blank" rel="noopener"><img src="hl2tls_img/t07.jpg" alt="Sound settings 화면"></a><figcaption>Sound settings 화면 (누르면 크게 보임)</figcaption></figure><div class="tbl"><table><tr><th style="width:30%">항목</th><th style="width:22%">설정</th><th>기능</th></tr><tr><td>Connect response</td><td><b>OFF</b></td><td>노드·룸 접속 때 재생하는 소리(OFF / WAVE FILE / CW / VOICE). Test·Stop 버튼은 접속 중 사용 불가</td></tr><tr><td>ID</td><td><b>OFF</b></td><td>주기적 ID 송출. 방식은 위와 같음</td></tr><tr><td>Interval time</td><td>10 min (5~60)</td><td>ID 송출 간격(ID를 쓸 때만 적용)</td></tr><tr><td>Calibrate – CW Speed / Volume / Pitch</td><td>30 / 50 / 700</td><td>모스 속도 / 음량 / 음높이(Hz)</td></tr><tr><td>Calibrate – Voice</td><td>Microsoft Zira Desktop</td><td>안내 음성 종류(OS에 따라 다름)</td></tr><tr><td>Voice Speed / Volume</td><td>0 / 90</td><td>음성 속도 / 음량</td></tr></table></div><div class="ok">기본값 그대로 둡니다.</div>
+</section>
+<section class="card" id="s13">
+<h2>13. Property → Make list file</h2>
+<figure class="fig"><a href="hl2tls_img/t08.jpg" target="_blank" rel="noopener"><img src="hl2tls_img/t08.jpg" alt="Make list file 화면"></a><figcaption>Make list file 화면 (누르면 크게 보임)</figcaption></figure><div class="note">노드 목록을 HTML/XML 파일로 저장하는 부가 기능입니다. <b>사용하지 않으므로 그대로 둡니다.</b> 탭: Group window / Active ID / Room ID.</div><div class="tbl"><table><tr><th style="width:30%">항목</th><th style="width:22%">설정</th><th>기능</th></tr><tr><td>Enable list out</td><td><b>☐</b></td><td>체크해야 아래 항목이 활성화됨</td></tr><tr><td>XML Style</td><td>회색</td><td>ON=XML, OFF=HTML</td></tr><tr><td>HTML File name</td><td>비움</td><td>출력 파일명([…]로 선택). 탭마다 달라야 함</td></tr><tr><td>HTML Header / Footer</td><td>비움</td><td>파일 앞·뒤에 넣을 태그</td></tr><tr><td>Table layout</td><td>☑(기본)</td><td>표 형식 출력(OFF는 탭 구분)</td></tr><tr><td>Save CSV format</td><td>회색</td><td>같은 이름의 .csv도 저장</td></tr><tr><td>Notify window title</td><td>비움</td><td>다른 프로그램이 갱신을 감지하게 하는 창 제목</td></tr></table></div>
+</section>
+<section class="card" id="s14">
+<h2>14. Property → Log file settings</h2>
+<figure class="fig"><a href="hl2tls_img/t09.jpg" target="_blank" rel="noopener"><img src="hl2tls_img/t09.jpg" alt="Log file settings 화면"></a><figcaption>Log file settings 화면 (누르면 크게 보임)</figcaption></figure><div class="tbl"><table><tr><th style="width:30%">항목</th><th style="width:22%">설정</th><th>기능</th></tr><tr><td>Node log-file save</td><td>☐</td><td>노드 운용 이력 저장([…]로 저장 위치)</td></tr><tr><td>News log-file save</td><td>☐</td><td>뉴스 접근 이력 저장</td></tr><tr><td>Room log-file save</td><td>☐</td><td>룸 운용 이력 저장</td></tr><tr><td>Open log folder</td><td>—</td><td>저장된 로그 폴더 열기</td></tr></table></div><div class="note">평소에는 ☐. 문제 추적이 필요할 때만 Node log-file save를 체크하세요.</div><div class="ok"><b>설정 끝:</b> 마지막으로 <b>Apply → OK</b>를 누릅니다.</div>
+</section>
+<section class="card" id="s15">
+<h2>15. 오디오 조정 (View → Audio adjustment)</h2>
+<div class="warn">접속(ONLINE) 전에만 조정할 수 있습니다.</div><ol><li>Windows <b>소리 설정 → 녹음</b>에서 HRI-200 마이크 속성을 열고 음소거가 꺼져 있는지 확인</li><li>WIRES-X <b>View → Audio adjustment</b> 열기</li><li>핸디에서 <b>DTMF “1”</b>을 송신하며 레벨 막대 확인</li><li>막대가 <b>점선을 넘지 않게</b> 마이크 레벨을 낮춤(넘으면 소리가 깨짐)</li></ol>
+</section>
+<section class="card" id="s16">
+<h2>16. ONLINE 전환과 첫 교신 시험</h2>
+<ol><li>WIRES-X를 <b>ONLINE</b>으로 전환 → Return to Room 설정으로 룸 48182에 자동 접속(제목줄에 Room … member N nodes 표시)</li><li>핸디(FM, 톤 없음, 배정 주파수)에서 PTT를 누르고 말해 룸과 교신</li><li>다른 곳과 연결하려면 PTT에서 <b>#55555</b>(복귀 취소) → 연결 → 끝나면 다시 <b>#55555</b>(복귀)</li><li>접속 해제는 <b>#99999</b> 또는 <b>*</b></li><li>상태 확인은 <b>#66666</b></li></ol><div class="note">DTMF는 아날로그 운용에서만 동작합니다. 핸디의 DTMF 송신이 켜져 있어야 합니다.</div>
+</section>
+<section class="card" id="s17">
+<h2>17. 문제 해결</h2>
+<div class="tbl"><table><tr><th style="width:28%">증상</th><th>원인 → 조치</th></tr><tr><td>ID와 DTMF ID 불일치</td><td>3장 오류 해결 순서</td></tr><tr><td>설치 중 DLL/차단 오류</td><td>Windows 11 스마트 앱 컨트롤 확인(0장)</td></tr><tr><td>무전기에 HRI-200 안 뜸</td><td>GM+D/X 다시, CT-174가 RADIO 1·DATA 단자인지, 설치 순서 확인</td></tr><tr><td>소리가 깨짐</td><td>15장 마이크 레벨 낮춤</td></tr><tr><td>Modulation 변경 불가</td><td>4장: OFFLINE → Exit → 무전기 OFF → 재시작</td></tr><tr><td>#55555가 반응 없음</td><td>9장 DTMF detect Gain을 High로 바꾸고 Write</td></tr><tr><td>룸 접속 안 됨</td><td>인터넷, 10장 Return to Room ☑·48182, 룸 개설 여부(DS0ARC)</td></tr></table></div>
+</section>
+<section class="card" id="s18">
+<h2>18. 완료 체크와 내 값</h2>
+<ul class="chk"><li>RADIO 1 ↔ DATA 단자, USB 연결</li><li>4장 Transceiver: FM / 배정 주파수 / NoTone / Low</li><li>5장 Preset CH: OFF</li><li>6장 Node settings: Comment 입력, Confidential ☐</li><li>7장 Round QSO room: Setup 누르지 않음</li><li>8장 Show position data ☐</li><li>9장 HRI-200 setup: 기본값</li><li>10장 Call settings: Return to Room ☑ 48182 / #55555 ☑</li><li>11장 General: #66666 ☑ · #55555 ☑ · * 해제 ☑</li><li>오디오 레벨 점선 이내</li><li>핸디로 룸 교신 시험 성공</li></ul><div class="tbl"><table><tr><th style="width:34%">내 값</th><th>기록</th></tr><tr><td>HRI-200 S/N</td><td>&nbsp;</td></tr><tr><td>Node ID(DTMF ID)</td><td>&nbsp;</td></tr><tr><td>배정 주파수</td><td>&nbsp;</td></tr></table></div><p>참고: <a href="https://www.yaesu.com/jp/en/wires-x/" target="_blank" rel="noopener">YAESU WIRES-X</a> · <a href="https://ia601407.us.archive.org/5/items/HRI-200_Manual_ENG_2205-M/HRI-200_Manual_ENG_2205-M.pdf" target="_blank" rel="noopener">HRI-200 매뉴얼(영문 2205-M)</a></p>
+</section>
+</main>
+<footer>HL2TLS FM 노드 설정 가이드 · <span id="ver">v1.2</span> · 대한적십자사 서울특별시지사 재난대응봉사회 기술팀</footer>
+<script>
+(function(){
+  var VER='v1.2';
+  var b=document.body,t=document.getElementById('tog');
+  document.getElementById('ver').textContent=VER;
+  function set(m){b.className=m;t.textContent=(m==='m')?'PC 화면':'모바일 화면';try{localStorage.setItem('hl2tls_view',m)}catch(e){}}
+  var s='m';try{s=localStorage.getItem('hl2tls_view')||'m'}catch(e){}
+  if(s!=='m'&&s!=='pc')s='m';
+  set(s);
+  t.addEventListener('click',function(){set(b.className==='m'?'pc':'m')});
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,62 @@
+rules_version = '2';
+// RC Seoul NDRT 포털 · HL0FRC-AI 보안 규칙 v1.0  (Firebase 프로젝트: hl0frc-ai)
+// 등록된 회원만 읽고 쓴다. 전체 공개(if true)는 로그인 주소 조회(ndrt_login get) 하나뿐이며, 개인정보가 들어 있지 않다.
+service cloud.firestore {
+  match /databases/{db}/documents {
+    function uidDoc()   { return /databases/$(db)/documents/ndrt_uids/$(request.auth.uid); }
+    function isMember() { return request.auth != null && exists(uidDoc()); }
+    function myCall()   { return get(uidDoc()).data.call; }
+    function isAdmin()  { return isMember() && get(uidDoc()).data.get('admin', false) == true; }
+    function myRole()   { return get(/databases/$(db)/documents/ndrt_members/$(myCall())).data.get('role', ''); }
+    function isEditor() { return isAdmin() || (isMember() && exists(/databases/$(db)/documents/ndrt_members/$(myCall()))
+                            && myRole() in ['회장','총무','기술팀장','구호팀장','드론팀장']); }
+    // 처음 한 번만: 총무(HL2TLS) 계정이 아직 없을 때 총무 계정을 만든다
+    function firstSetup() { return request.auth != null && request.auth.token.email == 'hl2tls.1@hl0frc-ai.firebaseapp.com'
+                            && !exists(/databases/$(db)/documents/ndrt_login/HL2TLS); }
+
+    match /ndrt_login/{call} { allow get: if true; allow list, write: if isAdmin(); }
+    match /ndrt_uids/{uid} {
+      allow get: if request.auth != null && (request.auth.uid == uid || isAdmin());
+      allow list, write: if isAdmin();
+      allow create: if firstSetup() && request.auth.uid == uid;
+    }
+    match /ndrt_members/{call} { allow read: if isMember(); allow write: if isAdmin(); }
+    // 생년월일·연락처 원본: 본인과 총무만
+    match /ndrt_private/{call} {
+      allow get, create, update: if isMember() && (myCall() == call || isAdmin());
+      allow list, delete: if isAdmin();
+    }
+    match /ndrt_proxies/{id} {
+      allow read: if isMember();
+      allow create: if isMember() && request.resource.data.byCall == myCall();
+      allow update: if isAdmin();
+      allow delete: if isMember() && (isAdmin() || resource.data.get('byCall','') == myCall() || resource.data.get('call','') == myCall());
+    }
+    match /ndrt_logs/{id} {
+      allow read: if isMember();
+      allow create: if isMember() && request.resource.data.call == myCall();
+      allow update: if isMember() && resource.data.call == myCall() && request.resource.data.call == myCall();
+      allow delete: if isAdmin();
+    }
+    // 임원이 관리하는 자료
+    match /ndrt_plans/{id} { allow read: if isMember(); allow write: if isEditor(); }
+    match /ndrt_infos/{id} { allow read: if isMember(); allow write: if isEditor(); }
+    match /ndrt_meets/{id} { allow read: if isMember(); allow write: if isEditor(); }
+    match /ndrt_edus/{id}  { allow read: if isMember(); allow write: if isEditor(); }
+    // 회원이 함께 쓰는 자료
+    match /ndrt_nets/{id}       { allow read, write: if isMember(); }
+    match /ndrt_photos/{id}     { allow read, write: if isMember(); }
+    match /ndrt_links/{id}      { allow read, write: if isMember(); }
+    match /ndrt_files/{id}      { allow read, write: if isMember(); }
+    match /ndrt_filechunks/{id} { allow read, write: if isMember(); }
+    match /ndrt_filetexts/{id}  { allow read, write: if isMember(); }
+    match /ndrt_posts/{id}      { allow read, write: if isMember(); }
+    match /ndrt_comments/{id}   { allow read, write: if isMember(); }
+
+    // HL0FRC-AI (문서·회원 활동시간)
+    match /members/{id}    { allow read: if isMember(); allow write: if isEditor(); }
+    match /documents/{id}  { allow read: if isMember(); allow write: if isEditor(); }
+    match /inputs/{id}     { allow read: if isMember(); allow write: if isEditor(); }
+    match /activities/{id} { allow read: if isMember(); allow write: if isEditor(); }
+  }
+}

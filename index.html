@@ -541,7 +541,7 @@ body{font-size:14px;-webkit-font-smoothing:antialiased;}
           <button class="btn-out" type="button" id="btnPin">번호 변경</button>
           <button class="btn-out" type="button" id="btnOut">로그아웃</button>
         </span>
-        <span class="vtag">v6.1</span>
+        <span class="vtag">v6.2</span>
       </div>
     </div>
   </div>
@@ -693,7 +693,7 @@ body{font-size:14px;-webkit-font-smoothing:antialiased;}
     <div class="row-gap">
       <div class="f"><div class="lbl">소 속</div><div class="fixed">대한적십자사 서울특별지사 재난대응봉사회</div></div>
       <div class="grid2">
-        <div class="f"><div class="lbl">성 명</div><div class="fixed">임천순 (DS1CLF)</div></div>
+        <div class="f"><div class="lbl">성 명</div><div class="fixed" id="recvName">회장</div></div>
         <div class="f"><div class="lbl">직 책</div><div class="fixed">회 장</div></div>
       </div>
     </div>
@@ -850,7 +850,7 @@ body{font-size:14px;-webkit-font-smoothing:antialiased;}
         <div class="f"><label class="lbl" for="ntTime">시 간</label><input class="inp" id="ntTime" type="text" placeholder="21:00"></div>
       </div>
       <div class="f"><label class="lbl" for="ntList">참석자 <span id="ntCount">0</span>명 (한 줄에 한 명, 고칠 수 있습니다)</label>
-        <textarea class="inp ta" id="ntList" rows="7" placeholder="1. HL2TLS 김양섭 (이름만 적어도 됩니다)"></textarea></div>
+        <textarea class="inp ta" id="ntList" rows="7" placeholder="1. HL0AAA 홍길동 (이름만 적어도 됩니다)"></textarea></div>
       <div class="f"><label class="lbl" for="ntMemo">비 고</label><input class="inp" id="ntMemo" type="text" placeholder="전파 상태, 전달 사항 등"></div>
       <div style="display:flex;gap:8px;">
         <button class="btn btn-main" type="button" id="ntSave" style="flex:1">교신일지 저장</button>
@@ -1031,6 +1031,8 @@ body{font-size:14px;-webkit-font-smoothing:antialiased;}
       <div class="pre" id="pinOutText"></div>
       <div style="display:flex;gap:8px;margin-top:8px"><button class="btn btn-s pri" type="button" id="pinOutCopy">안내 문구 복사</button><button class="btn btn-s" type="button" id="pinOutClose">닫기</button></div>
     </div>
+    <div class="f" style="margin-bottom:10px"><label class="lbl" for="mPin">발급할 보안번호 직접 지정 (숫자 6자리, 비우면 자동 생성)</label>
+      <input class="inp" id="mPin" type="text" inputmode="numeric" maxlength="6" autocomplete="off" placeholder="미리 알려 준 번호가 있으면 입력 후 [발급]"></div>
     <div id="memList"></div>
     <div class="gate-note">회원마다 [발급]을 누르면 6자리 보안번호가 만들어집니다. 안내 문구를 복사해 <b>본인에게만</b> 보내 주세요.<br>
       번호를 잊은 회원은 [재발급]하면 예전 번호는 바로 못 쓰게 됩니다. 생년월일·연락처는 본인과 총무만 볼 수 있습니다.</div>
@@ -1073,7 +1075,7 @@ body{font-size:14px;-webkit-font-smoothing:antialiased;}
       <table class="ctb"><tbody>
         <tr><th>수집 항목</th><td>성명, 콜사인, 구분(직책), 생년월일, 연락처, 무선 ID(DMR·Node·Room), 위임장 서명, 접속 기록</td></tr>
         <tr><th>이용 목적</th><td>회원 확인·로그인, 월례회 위임장 접수, 활동 계획·회의·교신 기록 관리</td></tr>
-        <tr><th>공개 범위</th><td>생년월일·연락처는 본인과 총무만 봅니다. 위임장의 생년월일·연락처는 수임자(회장)도 봅니다.</td></tr>
+        <tr><th>공개 범위</th><td>화면에는 이름·생년월일·연락처의 가운데를 별표(*)로 가려 보여 줍니다. 가리지 않은 정보는 총무의 등록·수정 칸, 본인 입력 칸, 임원의 회의·교신 편집 칸과 복사 글, 본인·총무·회장이 저장하는 위임장 PDF에만 나옵니다.</td></tr>
         <tr><th>보관 기간</th><td>회원 자격을 유지하는 동안. 탈퇴하거나 등록이 삭제되면 지체 없이 파기합니다.</td></tr>
       </tbody></table>
       <p class="pmeta">동의하지 않을 수 있으며, 이 경우 포털을 이용할 수 없습니다.</p>
@@ -1165,7 +1167,7 @@ window.__fsReady=Promise.resolve(wrap());
 (function(){
 "use strict";
 var $=function(id){return document.getElementById(id);};
-var db=null,me=null,rows=[],unsub=null,prevIds=[],sigData="";
+var db=null,me=null,rows=[],unsub=null,prevIds=[],prevList=[],sigData="";
 var monthFilter="",dupArmed=false,wdArm="";
 /* 로그인·봉사원 명단 */
 var ADMIN="HL2TLS";  /* 총무: 봉사원 등록·보안번호 발급 */
@@ -1180,6 +1182,57 @@ function pad2(n){return String(n).padStart(2,"0");}
 function wire(ok,msg){$("dot").className="dot"+(ok?" on":" off");$("wire").textContent=msg;
   var l=$("led"); if(l){ l.className="led"+(ok?" on":""); var t=ok?"DB 연결됨":"DB 연결 안 됨"; l.title=t; l.setAttribute("aria-label",t); } }
 function digits(s){return String(s==null?"":s).replace(/\D/g,"");}
+
+/* ───── v6.2 개인정보 가리기: 화면에 나오는 이름·생년월일·주민번호·전화번호의 가운데를 별표로 바꾼다 ─────
+   입력 칸(input·textarea)과 data-nomask 안은 그대로 둔다. 새로 그려지는 글도 화면에 나오기 전에 가린다 */
+function maskName(s){
+  s=String(s==null?"":s).trim();
+  if(s.length<2||s.indexOf("*")>=0||/\d/.test(s))return s;
+  return s.length===2?s.charAt(0)+"*":s.charAt(0)+"*".repeat(s.length-2)+s.charAt(s.length-1);
+}
+function maskB(s){ s=digits(s); return s.length>=6?s.slice(0,2)+"*".repeat(s.length-4)+s.slice(-2):s?"****":""; }
+var maskKey="",maskRe=null,maskRe2=null;
+function maskText(s){
+  s=String(s==null?"":s); if(s.length<2)return s;
+  s=s.replace(/(^|\D)(\d{2})(?:0[1-9]|1[0-2])(?:0[1-9]|[12]\d|3[01])([- ]?)[1-8]\d{4}(\d{2})(?!\d)/g,"$1$2****$3*****$4")
+   .replace(/(^|\D)(01[016-9])([-. )]{0,2})(\d{3,4})([-. ]?)(\d{4})(?!\d)/g,function(m,a,b,c,d,e,f){ return a+b+c+"*".repeat(d.length)+e+f; })
+   .replace(/(생년(?:월일)?\s*[:：]?\s*\d{2})\d{2}(\d{2})(?!\d)/g,"$1**$2");
+  if(maskRe)s=s.replace(maskRe,maskName);
+  if(maskRe2)s=s.replace(maskRe2,function(m,a,n){ return a+maskName(n); });
+  return s;
+}
+function maskNode(n){
+  if(n.nodeType===3){ var p=n.parentElement; if(!p||p.closest("textarea,script,style,[data-nomask]"))return;
+    var v=maskText(n.data); if(v!==n.data)n.data=v; return; }
+  if(n.nodeType!==1||n.closest("[data-nomask]"))return;
+  [n].concat([].slice.call(n.querySelectorAll("[aria-label],[title],[alt]"))).forEach(function(x){
+    ["aria-label","title","alt"].forEach(function(k){ var o=x.getAttribute(k); if(o){ var m=maskText(o); if(m!==o)x.setAttribute(k,m); } }); });
+  var w=document.createTreeWalker(n,NodeFilter.SHOW_TEXT),c=[]; while(w.nextNode())c.push(w.currentNode); c.forEach(maskNode);
+}
+/* 가릴 이름: 명단·위임장·교육대상자·접속기록·글쓴이·교신 참석자·회의 참석자에 있는 이름 */
+function maskRefresh(){
+  var add=function(n){ n=String(n||"").trim(); if(/^[가-힣]{2,5}$/.test(n)||/^[A-Za-z][A-Za-z .-]{3,30}$/.test(n))s[n]=1; },s={};
+  Object.keys(roster).forEach(function(c){ add(roster[c].name); });
+  rows.forEach(function(r){ add(r.name); });
+  D.edus.concat(D.logs).forEach(function(x){ add(x.name); });
+  [].concat(D.photos,D.links,D.files,D.posts,D.comments).forEach(function(x){ add(x.byName); });
+  D.nets.forEach(function(x){ (x.stations||[]).forEach(function(y){ add(y.name); }); });
+  D.meets.forEach(function(x){ attList(x.att).forEach(function(y){ if(/^[김이박최정강조윤장임한오서신권황안송류유전홍고문양손배백허남심노하곽성차주우구민나진지엄채원천방공현함변염여추도소석선설마길연위표명기반라왕금옥육인맹제모탁국어은편용][가-힣]{2}$/.test(y))add(y); }); });
+  var ks=Object.keys(s).sort(function(a,b){ return b.length-a.length||(a<b?-1:1); }),key=ks.join("|");
+  if(key===maskKey)return; maskKey=key;
+  var q=function(a){ return a.map(function(x){ return x.replace(/[.\-]/g,"\\$&"); }).join("|"); };
+  var lo=ks.filter(function(x){ return x.length>2; }),sh=ks.filter(function(x){ return x.length===2; });
+  maskRe=lo.length?new RegExp(q(lo),"g"):null;
+  /* 두 글자 이름은 다른 낱말의 일부일 수 있어, 앞뒤가 한글이 아닐 때(또는 님·씨 앞)만 가린다 */
+  maskRe2=sh.length?new RegExp("(^|[^가-힣])("+q(sh)+")(?=님|씨|[^가-힣]|$)","g"):null;
+  maskNode(document.body);
+}
+new MutationObserver(function(ms){
+  ms.forEach(function(m){ if(m.type==="childList")[].forEach.call(m.addedNodes,maskNode); else if(m.type==="characterData")maskNode(m.target);
+    else{ var o=m.target.getAttribute(m.attributeName); if(o&&!m.target.closest("[data-nomask]")){ var v=maskText(o); if(v!==o)m.target.setAttribute(m.attributeName,v); } } });
+}).observe(document.body,{childList:true,subtree:true,characterData:true,attributes:true,attributeFilter:["aria-label","title","alt"]});
+/* 복사하는 글: 임원·총무는 업무용으로 그대로, 그 밖의 회원은 가린 글 */
+function copyText(s){ return canEdit()?s:maskText(s); }
 
 /* ───── 날짜 기본값 ───── */
 var now=new Date();
@@ -1270,7 +1323,7 @@ function updateGateNote(){
   var el=$("gNote"); if(!el)return;
   if(!db){ el.textContent="연결을 확인하는 중입니다…"; return; }
   el.textContent=setupMode?"처음 설정입니다. 총무가 사용할 보안번호 6자리를 정해 두 번 입력해 주세요."
-    :"콜사인과 본인 보안번호 6자리를 넣으세요. 번호가 없거나 잊었으면 총무에게 발급을 요청하세요.";
+    :"콜사인과 총무가 미리 알려 준 보안번호 6자리를 넣으세요. 번호가 없거나 잊었으면 총무에게 발급을 요청하세요.";
 }
 function enterSetup(){
   setupMode=true; $("gPw2Wrap").hidden=false; $("gBtn").textContent="총무 보안번호 설정";
@@ -1425,6 +1478,8 @@ function absorbRoster(docs){
   roster={};
   docs.forEach(function(d){ var o=d.data()||{}; o.call=d.id; roster[d.id]=o; });
   rosterLoaded=true;
+  maskRefresh();
+  $("recvName").textContent=chiefLabel(false);
   renderMembers();
   if(meCall&&roster[meCall]){
     var r=roster[meCall];
@@ -1472,7 +1527,7 @@ function renderMembers(){
 
 $("mCall").addEventListener("input",function(){ this.value=this.value.toUpperCase().replace(/[^A-Z0-9]/g,""); });
 $("mBirth").addEventListener("input",function(){ this.value=digits(this.value); });
-["mDmr","mNode","mRoom"].forEach(function(k){ $(k).addEventListener("input",function(){ this.value=digits(this.value); }); });
+["mDmr","mNode","mRoom","mPin"].forEach(function(k){ $(k).addEventListener("input",function(){ this.value=digits(this.value); }); });
 $("mPhone").addEventListener("input",function(){
   var v=digits(this.value);
   this.value=v.length<=3?v:v.length<=7?v.slice(0,3)+"-"+v.slice(3):v.slice(0,3)+"-"+v.slice(3,7)+"-"+v.slice(7,11);
@@ -1502,8 +1557,8 @@ $("mSave").addEventListener("click",async function(){
 });
 
 var pinArm="";
-async function issuePin(k){
-  var old=loginMap[k],n=(old&&old.n?old.n:0)+1,pin=newPin(),uid="",email="";
+async function issuePin(k,want){
+  var old=loginMap[k],n=(old&&old.n?old.n:0)+1,pin=want||newPin(),uid="",email="";
   for(var t=0;t<6&&!uid;t++){
     email=k.toLowerCase()+"."+n+EMAIL_DOM;
     try{ uid=await AUTH.create(email,pin); }
@@ -1543,8 +1598,10 @@ $("memList").addEventListener("click",async function(e){
   if(t.dataset.mpin){
     var pk=t.dataset.mpin;
     if(pinArm!==pk){ pinArm=pk; renderMembers(); setTimeout(function(){ if(pinArm===pk){ pinArm=""; renderMembers(); } },5000); return; }
-    pinArm=""; t.disabled=true; t.textContent="발급 중…";
-    try{ var pin=await issuePin(pk); renderMembers(); showPinOut(pk,pin); }
+    pinArm=""; var want=$("mPin").value.trim();
+    if(want&&!/^\d{6}$/.test(want)){ renderMembers(); toast("지정할 보안번호는 숫자 6자리입니다"); $("mPin").focus(); return; }
+    t.disabled=true; t.textContent="발급 중…";
+    try{ var pin=await issuePin(pk,want); $("mPin").value=""; renderMembers(); showPinOut(pk,pin); }
     catch(err){ console.error(err); renderMembers(); toast(authErr(err).replace("로그인","번호 발급")); }
     return;
   }
@@ -1614,13 +1671,16 @@ function crop(c){
 }
 
 /* ───── 위임장 문서 ───── */
-/* 생년월일·연락처는 본인, 총무, 수임자(회장)에게만 보인다 */
-function canSeePriv(r){ return !!meCall&&(isAdmin||r.byCall===meCall||r.call===meCall||roleOf(meCall)==="회장"||meCall==="DS1CLF"); }
-function maskB(s){ s=String(s||""); return s?s.slice(0,2)+"●●●●":""; }
-function maskP(s){ s=String(s||""); return s?s.replace(/\d(?=\d{0,3}$)/g,"●"):""; }
+/* 화면은 모두 가려서 보이고, 저장하는 PDF만 본인·총무·수임자(회장)에게 가리지 않고 나온다 */
+var CHIEF="DS1CLF";   /* 명단에 직책이 회장인 사람이 없을 때 쓰는 콜사인 */
+function chiefCall(){ var k=Object.keys(roster).filter(function(c){ return roster[c].role==="회장"; })[0]; return k||CHIEF; }
+function chiefLabel(real){ var c=chiefCall(),n=nameOf(c); return n?(real?n:maskName(n))+" ("+c+")":c; }
+function canSeePriv(r){ return !!meCall&&(isAdmin||r.byCall===meCall||r.call===meCall||meCall===chiefCall()); }
+function maskP(s){ s=String(s||"").trim(); var d=digits(s); if(d.length<9)return s?"****":""; return d.slice(0,d.length-8+(d.length===10?1:0))+"-"+(d.length===10?"***":"****")+"-"+d.slice(-4); }
 function canWithdraw(r){ return !!meCall&&(isAdmin||r.byCall===meCall||r.call===meCall); }
-function sheet(r){
-  if(!canSeePriv(r)){ var c={}; for(var k in r)c[k]=r[k]; c.birth=maskB(r.birth); c.phone=maskP(r.phone); r=c; }
+function sheet(r,real){
+  real=real===true&&canSeePriv(r);
+  if(!real){ var c={}; for(var k in r)c[k]=r[k]; c.name=maskName(r.name); c.birth=maskB(r.birth); c.phone=maskP(r.phone); r=c; }
   var dt="";
   if(r.signDate){var p=String(r.signDate).split(".");
     dt=esc(p[0]||"")+"년 &nbsp;&nbsp;&nbsp;"+esc(p[1]||"")+"월 &nbsp;&nbsp;&nbsp;"+esc(p[2]||"")+"일";}
@@ -1636,7 +1696,7 @@ function sheet(r){
     +(r.reason?'<div class="ln">- 불참 사유 : '+esc(r.reason)+'</div>':"")+'</div>'
     +'<div class="sec"><div class="sh"><span class="sq"></span>수 임 자</div>'
     +'<div class="ln">- 소&nbsp;&nbsp;&nbsp;&nbsp;속 : 대한적십자사 서울특별지사 재난대응봉사회</div>'
-    +'<div class="ln">- 성&nbsp;&nbsp;&nbsp;&nbsp;명 : 임천순(DS1CLF)</div>'
+    +'<div class="ln">- 성&nbsp;&nbsp;&nbsp;&nbsp;명 : '+esc(chiefLabel(real))+'</div>'
     +'<div class="ln">- 직&nbsp;&nbsp;&nbsp;&nbsp;책 : 회&nbsp;&nbsp;장</div></div>'
     +'<div class="vow">위임자 본인은 상기 위임사항에 관한 모든 권리를 수임자에게 위임합니다.</div>'
     +'<div class="dt">'+dt+'</div>'
@@ -1658,9 +1718,9 @@ function fitSheets(){
 window.addEventListener("resize",function(){ if(!$("modal").hidden) fitSheets(); });
 
 function showSheets(list,title){
-  prevIds=list.map(function(r){return r.id;});
+  prevIds=list.map(function(r){return r.id;}); prevList=list;
   $("mTitle").textContent=title;
-  $("sheets").innerHTML=list.map(sheet).join("");
+  $("sheets").innerHTML=list.map(function(r){ return sheet(r); }).join("");
   $("modal").hidden=false;
   requestAnimationFrame(fitSheets);
 }
@@ -1687,25 +1747,30 @@ $("btnPrevSel").addEventListener("click",function(){
 $("mPdf").addEventListener("click",async function(){
   if(!window.jspdf||!window.html2canvas){toast("PDF 모듈을 불러오지 못했습니다");return;}
   toast("PDF 만드는 중…");
+  /* 저장용 문서는 화면 밖에 따로 그린다 */
+  var box=document.createElement("div"); box.setAttribute("data-nomask","1"); box.setAttribute("aria-hidden","true");
+  box.style.cssText="position:absolute;left:-10000px;top:0;width:210mm;";
+  box.innerHTML=prevList.map(function(r){ return sheet(r,true); }).join("");
+  document.body.appendChild(box);
   try{
     var pdf=new window.jspdf.jsPDF({orientation:"portrait",unit:"mm",format:"a4"});
     var W=pdf.internal.pageSize.getWidth(),H=pdf.internal.pageSize.getHeight(),m=10;
-    var pages=[].slice.call(document.querySelectorAll("#sheets .a4"));
+    var pages=[].slice.call(box.querySelectorAll(".a4"));
     for(var i=0;i<pages.length;i++){
-      var el=pages[i],prev=el.style.transform;el.style.transform="";
+      var el=pages[i];
       var cv=await window.html2canvas(el,{scale:2,backgroundColor:"#ffffff",logging:false});
-      el.style.transform=prev;
       var iw=W-m*2,ih=cv.height/cv.width*iw;
       if(i>0)pdf.addPage();
       pdf.addImage(cv.toDataURL("image/png"),"PNG",m,m,iw,Math.min(ih,H-m*2));
     }
     var name="위임장";
     if(prevIds.length===1){var one=rows.filter(function(r){return r.id===prevIds[0];})[0];
-      if(one)name="위임장_"+one.name+"_"+one.month+"월";}
+      if(one)name="위임장_"+(canSeePriv(one)?one.name:maskName(one.name))+"_"+one.month+"월";}
     else if(prevIds.length>1)name="위임장_"+prevIds.length+"명";
     pdf.save(name+".pdf");
     toast("PDF를 저장했습니다");
   }catch(e){console.error(e);toast("PDF 생성에 실패했습니다");}
+  finally{ box.remove(); }
 });
 
 /* ───── 폼 ───── */
@@ -1836,7 +1901,7 @@ function render(){
         +'<span class="seq" data-view="'+esc(r.id)+'">'+(list.length-i)+'</span>'
         +'<div class="body" data-view="'+esc(r.id)+'">'
           +'<div class="nm">'+esc(r.name)+(r.call?'<span class="cs"> ('+esc(r.call)+')</span>':"")+'</div>'
-          +'<div class="meta">'+esc(r.year)+'년 '+esc(r.month)+'월 위임'+(canSeePriv(r)&&r.birth?' · 생년 '+esc(r.birth):'')+(r.reason?" · "+esc(r.reason):"")+'</div>'
+          +'<div class="meta">'+esc(r.year)+'년 '+esc(r.month)+'월 위임'+(canSeePriv(r)&&r.birth?' · 생년 '+esc(maskB(r.birth)):'')+(r.reason?" · "+esc(r.reason):"")+'</div>'
           +'<div class="when">제출 '+esc(r.atStr||"")+'</div>'
         +'</div>'
         +'<div class="acts">'
@@ -1894,7 +1959,7 @@ $("btnCsv").addEventListener("click",function(){
   var head=monthFilter?("["+monthLabel(monthFilter)+" 위임장 "+src.length+"건]"):("[위임장 전체 "+src.length+"건]");
   var text=head+"\n"+src.map(function(r,i){
     return (i+1)+". "+r.name+(r.call?" ("+r.call+")":"")+" — "+r.year+"년 "+r.month+"월"+(r.reason?" · "+r.reason:"");
-  }).join("\n");
+  }).join("\n"); text=copyText(text);
   var done=function(){toast("명단을 복사했습니다 · 붙여넣기 하세요");};
   if(navigator.clipboard&&navigator.clipboard.writeText){
     navigator.clipboard.writeText(text).then(done).catch(function(){fallback(text,done);});
@@ -1912,6 +1977,7 @@ function fallback(text,done){
 function absorb(docs){
   rows=docs.map(function(d){var o=d.data()||{};o.id=d.id;return o;})
     .sort(function(a,b){return String(b.at||"").localeCompare(String(a.at||""));});
+  maskRefresh();
   render();
   renderPortal();
 }
@@ -2035,6 +2101,7 @@ function nameOf(c){ var r=roster[c]; return (r&&r.name)||""; }
 
 function take(name,docs){
   D[name]=docs.map(function(d){ var o=d.data()||{}; o.id=d.id; return o; });
+  maskRefresh();
   renderPortal();
 }
 function colRef(name){
@@ -2668,7 +2735,7 @@ function renderMeet(){
   var cur=attList($("mtAtt").value);
   $("mtPick").innerHTML=Object.keys(roster).sort(callSort).map(function(c){
     var n=roster[c].name||c;
-    return '<button class="mchip" type="button" data-att="'+escA(n)+'" aria-pressed="'+(cur.indexOf(n)>=0?"true":"false")+'">'+esc(n)+'</button>';
+    return '<button class="mchip" type="button" data-att="'+escA(c)+'" aria-pressed="'+(cur.indexOf(n)>=0?"true":"false")+'">'+esc(n)+'</button>';
   }).join("");
   /* 구분 */
   $("mtFilter").innerHTML=[""].concat(MT_TYPES).map(function(t){
@@ -2703,7 +2770,7 @@ $("mtNew").addEventListener("click",resetMeetForm);
 $("mtAtt").addEventListener("change",renderMeet);
 $("mtPick").addEventListener("click",function(e){
   var b=e.target.closest("[data-att]"); if(!b)return;
-  var cur=attList($("mtAtt").value),n=b.dataset.att,i=cur.indexOf(n);
+  var cur=attList($("mtAtt").value),n=nameOf(b.dataset.att)||b.dataset.att,i=cur.indexOf(n);
   if(i>=0)cur.splice(i,1); else cur.push(n);
   $("mtAtt").value=cur.join(", "); renderMeet();
 });
@@ -2733,7 +2800,7 @@ $("mtList").addEventListener("click",function(e){
   var o=e.target.closest("[data-mtopen]");
   if(o){ mtOpen[o.dataset.mtopen]=!mtOpen[o.dataset.mtopen]; renderMeet(); return; }
   var c=e.target.closest("[data-mtcopy]");
-  if(c){ var m=D.meets.filter(function(x){ return x.id===c.dataset.mtcopy; })[0]; if(m)sendCopy(mtMinutesText(m),"회의록을 복사했습니다"); return; }
+  if(c){ var m=D.meets.filter(function(x){ return x.id===c.dataset.mtcopy; })[0]; if(m)sendCopy(copyText(mtMinutesText(m)),"회의록을 복사했습니다"); return; }
   var t=e.target.closest("[data-mtedit]"); if(!t)return;
   var p=D.meets.filter(function(x){ return x.id===t.dataset.mtedit; })[0]; if(!p)return;
   mtEditId=p.id;
@@ -2884,7 +2951,7 @@ $("ntRows").addEventListener("click",function(e){
   var o=e.target.closest("[data-ntopen]");
   if(o){ ntOpen[o.dataset.ntopen]=!ntOpen[o.dataset.ntopen]; renderNet(); return; }
   var c=e.target.closest("[data-ntcopy]");
-  if(c){ var n=D.nets.filter(function(x){ return x.id===c.dataset.ntcopy; })[0]; if(n)sendCopy(netText(n),"교신일지를 복사했습니다"); return; }
+  if(c){ var n=D.nets.filter(function(x){ return x.id===c.dataset.ntcopy; })[0]; if(n)sendCopy(copyText(netText(n)),"교신일지를 복사했습니다"); return; }
   var t=e.target.closest("[data-ntedit]"); if(!t)return;
   var p=D.nets.filter(function(x){ return x.id===t.dataset.ntedit; })[0]; if(!p)return;
   ntEditId=p.id;
@@ -3049,7 +3116,7 @@ function renderEdu(){
   $("edList").innerHTML=list.length
     ?'<div class="scroll"><table class="edtb"><thead><tr><th>구분</th><th>이름</th><th>갱신유효기간 만료</th><th class="c">수강 가능</th>'+(ed?'<th>관리</th>':'')+'</tr></thead><tbody>'
       +list.map(function(e,i){
-        return '<tr><td class="num">'+(i+1)+'</td><td><b>'+esc(e.name||"")+'</b>'+(e.memo?'<div class="pmeta">'+esc(e.memo)+'</div>':'')+'</td><td>'+esc(e.exp||"")+'</td><td class="c">'+esc(e.ok||"")+'</td>'
+        return '<tr><td class="num">'+(i+1)+'</td><td><b>'+esc(maskName(e.name))+'</b>'+(e.memo?'<div class="pmeta">'+esc(e.memo)+'</div>':'')+'</td><td>'+esc(e.exp||"")+'</td><td class="c">'+esc(e.ok||"")+'</td>'
           +(ed?'<td><button class="tlink" type="button" data-ededit="'+escA(e.id)+'">수정</button><button class="tlink" type="button" data-del="edus:'+escA(e.id)+'">삭제</button></td>':'')+'</tr>';
       }).join("")+'</tbody></table></div>'
     :'<div class="none">등록된 교육대상자 이력이 없습니다.</div>';

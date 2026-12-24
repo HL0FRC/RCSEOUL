@@ -1,0 +1,1424 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>HL0FRC-AI 재난대응봉사회 AI총무 v5.0</title>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+<meta name="robots" content="noindex">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<style>
+:root{
+  --bg:#eef1f6;--card:#fff;--border:#dde3ec;--shadow:0 1px 4px rgba(20,30,60,.07);
+  --txt:#1a2233;--txt2:#3a4560;--txt3:#5a6680;--navy:#1a2744;--blue:#1255a8;--blue-l:#eaf1fb;
+  --red:#b52a1c;--red-l:#fdf0ee;--green:#155c35;--green-l:#eaf5ee;--amber:#8a4200;--amber-l:#fdf3e7;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'Malgun Gothic','Apple SD Gothic Neo',sans-serif;background:var(--bg);color:var(--txt);font-size:14px;line-height:1.4}
+.hdr{background:linear-gradient(135deg,#1a2744,#24365c);color:#fff}
+.hdr-inner{max-width:1120px;margin:0 auto;padding:13px 24px}
+.hdr-top{display:flex;align-items:center;gap:11px;flex-wrap:wrap}
+.hdr-logo{font-size:21px;font-weight:800;letter-spacing:-.5px}
+.badge-ver{background:rgba(255,255,255,.16);padding:2px 9px;border-radius:11px;font-size:11px;font-weight:700}
+.hdr-sub{font-size:12px;color:#aac0e0;margin-top:3px;display:flex;align-items:center;flex-wrap:wrap;gap:4px}
+.hdr-dept{background:#111d38;border-top:1px solid rgba(255,255,255,.08)}
+.hdr-dept-inner{max-width:1120px;margin:0 auto;padding:5px 24px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px}
+.tabs{background:var(--card);border-bottom:1px solid var(--border);position:sticky;top:0;z-index:50}
+.tabs-inner{max-width:1120px;margin:0 auto;padding:0 24px;display:flex;gap:3px;overflow-x:auto}
+.tab{padding:11px 15px;font-size:13px;font-weight:700;color:var(--txt3);cursor:pointer;border-bottom:3px solid transparent;white-space:nowrap}
+.tab:hover{color:var(--blue)}
+.tab.active{color:var(--blue);border-bottom-color:var(--blue)}
+.wrap{max-width:1120px;margin:0 auto;padding:10px 22px 20px}
+.tabcontent{display:none}
+.tabcontent.active{display:block}
+.section{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:11px 15px;margin-bottom:10px;box-shadow:var(--shadow)}
+.sec-hdr{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;flex-wrap:wrap;gap:7px}
+.sec-title{font-size:14px;font-weight:700;color:var(--navy)}
+.sec-badge{font-size:11px;padding:3px 10px;border-radius:11px;font-weight:700}
+.badge-green{background:var(--green-l);color:var(--green)}
+.badge-red{background:var(--red-l);color:var(--red)}
+.badge-amber{background:var(--amber-l);color:var(--amber)}
+.btn-p{background:var(--blue);color:#fff;border:none;border-radius:7px;padding:7px 15px;font-size:13px;font-weight:700;cursor:pointer;font-family:inherit}
+.btn-p:hover{background:#0e4488}
+.btn-o{background:#fff;color:var(--txt2);border:1px solid var(--border);border-radius:7px;padding:7px 13px;font-size:13px;font-weight:600;cursor:pointer;font-family:inherit}
+.btn-o:hover{border-color:var(--blue);color:var(--blue)}
+.kpi-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin-bottom:11px}
+.kpi{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:10px 13px;box-shadow:var(--shadow)}
+.kpi-label{font-size:11px;color:var(--txt3);font-weight:600}
+.kpi-value{font-size:23px;font-weight:800;color:var(--navy);margin-top:3px}
+.kpi-sub{font-size:11px;color:var(--blue);margin-top:2px}
+.guide-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:9px;margin-bottom:11px}
+.guide-card{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:11px 13px;box-shadow:var(--shadow);cursor:pointer;text-align:center;transition:.15s}
+.guide-card:hover{border-color:var(--blue);transform:translateY(-2px)}
+.guide-icon{font-size:22px}
+.guide-title{font-size:12px;font-weight:700;color:var(--navy);margin-top:5px}
+.guide-desc{font-size:11px;color:var(--txt3);margin-top:3px;line-height:1.5}
+.chart-grid{display:grid;grid-template-columns:1fr 1fr;gap:11px}
+.chart-box{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:11px 13px;box-shadow:var(--shadow)}
+.chart-box h4{font-size:13px;color:var(--navy);margin-bottom:8px}
+.chart-cv{position:relative;height:200px}
+.howto-banner{background:linear-gradient(135deg,#eaf1fb,#f0f4ff);border:1px solid #c8d8f8;border-radius:10px;padding:11px 18px;margin-bottom:11px}
+.howto-title{font-size:13px;font-weight:700;color:var(--navy);margin-bottom:6px}
+.howto-steps{display:flex;gap:5px;flex-wrap:wrap}
+.howto-step{background:#fff;border:1px solid #c8d8f8;border-radius:7px;padding:5px 11px;font-size:12px;color:var(--txt2)}
+.upload-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:13px;margin-bottom:11px}
+.upload-card{position:relative;background:var(--card);border:2px dashed var(--border);border-radius:11px;padding:16px 14px;text-align:center;cursor:pointer;box-shadow:var(--shadow);transition:.15s}
+.upload-card:hover,.upload-card.drag{border-color:var(--blue);background:var(--blue-l)}
+.upload-card input[type=file]{position:absolute;inset:0;opacity:0;cursor:pointer}
+.up-icon{font-size:24px;margin-bottom:6px}
+.up-title{font-size:14px;font-weight:700;color:var(--navy)}
+.up-desc{font-size:12px;color:var(--txt3);margin:5px 0;line-height:1.5}
+.up-ext{display:flex;gap:5px;justify-content:center;flex-wrap:wrap}
+.ext-tag{font-size:10px;padding:2px 8px;border-radius:5px;font-weight:700}
+.ext-txt{background:var(--green-l);color:var(--green)}
+.ext-xls{background:#e8f5e9;color:#2e7d32}
+.ext-pdf{background:var(--red-l);color:var(--red)}
+.ext-img{background:#e3f2fd;color:#1565c0}
+.ext-aud{background:#fff4e0;color:#8a4200}
+.prog-bar{height:4px;background:#eef1f6;border-radius:3px;margin-top:7px;overflow:hidden}
+.prog-fill{height:100%;width:0;background:var(--blue);transition:width .2s}
+.log-item{display:flex;align-items:center;gap:9px;padding:7px 10px;border-bottom:1px solid #eef1f6;font-size:13px}
+.log-icon{font-size:16px}
+.log-name{flex:1;color:var(--txt);font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.log-size{color:var(--txt3);font-size:11px}
+.log-ts{color:var(--txt3);font-size:11px}
+.log-sts{font-size:10px;padding:2px 8px;border-radius:5px;font-weight:700}
+.log-ok{background:var(--green-l);color:var(--green)}
+.log-wait{background:var(--amber-l);color:var(--amber)}
+.parse-title{font-size:13px;font-weight:700;color:var(--navy);margin-bottom:8px}
+.parse-row{display:flex;flex-wrap:wrap;gap:8px}
+.parse-item{background:#f5f7fc;border:1px solid var(--border);border-radius:7px;padding:6px 11px}
+.parse-key{font-size:10px;color:var(--txt3)}
+.parse-val{font-size:13px;font-weight:700;color:var(--navy);margin-top:2px}
+.tbl{width:100%;border-collapse:collapse;font-size:13px}
+.tbl th{background:#eef2f9;color:var(--navy);font-weight:700;padding:5px 9px;text-align:left;border-bottom:2px solid var(--border);white-space:nowrap}
+.tbl td{padding:3px 9px;border-bottom:1px solid #eceff6;color:var(--txt);vertical-align:middle;white-space:nowrap}
+.tbl tr:hover{background:#f8f9fc}
+.exec-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:11px}
+.exec-card{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:11px 13px;box-shadow:var(--shadow)}
+.exec-role{font-size:11px;color:var(--blue);font-weight:700}
+.exec-name{font-size:15px;font-weight:800;color:var(--navy);margin-top:3px}
+.exec-cs{font-size:12px;color:var(--txt2);margin-top:2px;font-family:monospace}
+.exec-tel{font-size:11px;color:var(--txt3);margin-top:3px}
+.exec-vacant{border-style:dashed;opacity:.7}
+.field{margin-bottom:9px}
+.field label{display:block;font-size:12px;font-weight:700;color:var(--txt2);margin-bottom:4px}
+.field input,.field select,.field textarea{width:100%;padding:8px 11px;border:1px solid var(--border);border-radius:7px;font-size:13px;color:var(--txt);font-family:inherit}
+.field textarea{resize:vertical;min-height:70px;line-height:1.7}
+.doctype-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin-bottom:11px}
+.doctype{padding:9px;border:1px solid var(--border);border-radius:8px;text-align:center;font-size:12px;font-weight:600;color:var(--txt2);cursor:pointer}
+.doctype:hover{border-color:var(--blue)}
+.doctype.sel{background:var(--blue);color:#fff;border-color:var(--blue)}
+.led{display:inline-flex;align-items:center;gap:5px}
+.led-dot{width:9px;height:9px;border-radius:50%;background:#666;display:inline-block;transition:all .4s}
+.footer{background:#1a2744;color:#7a9cc8;text-align:center;padding:11px 24px;font-size:11px;margin-top:18px}
+.footer a{color:#5a9ed8;text-decoration:none}
+@media(max-width:760px){
+  .kpi-grid,.guide-grid,.upload-grid,.exec-grid,.doctype-grid,.chart-grid{grid-template-columns:1fr 1fr}
+}
+</style>
+</head>
+<body>
+<div id="gate" style="position:fixed;inset:0;z-index:9000;background:#eef1f6;display:flex;align-items:center;justify-content:center;padding:16px">
+  <form onsubmit="gateLogin();return false" style="background:#fff;border:1px solid var(--border);border-radius:14px;padding:22px 20px;width:100%;max-width:340px;box-shadow:0 8px 30px rgba(20,30,60,.12)">
+    <div style="font-size:19px;font-weight:800;color:var(--navy);margin-bottom:4px">HL0FRC-AI</div>
+    <div style="font-size:14px;color:var(--txt2);margin-bottom:12px">NDRT 포털과 같은 콜사인·보안번호로 로그인합니다.</div>
+    <div class="field"><label for="gCall">콜사인</label><input type="text" id="gCall" autocomplete="username" style="text-transform:uppercase;font-size:16px"></div>
+    <div class="field"><label for="gPin">보안번호 6자리</label><input type="password" id="gPin" inputmode="numeric" maxlength="6" autocomplete="current-password" style="font-size:16px"></div>
+    <div id="gateMsg" role="alert" style="font-size:14px;color:var(--red);min-height:20px;margin-bottom:6px"></div>
+    <button class="btn-p" id="gBtn" type="submit" style="width:100%;font-size:15px;padding:11px">로그인</button>
+    <a href="./" style="display:block;text-align:center;margin-top:12px;font-size:14px;color:var(--blue)">NDRT 포털로 가기</a>
+  </form>
+</div>
+<!-- 헤더 -->
+<div class="hdr">
+  <div class="hdr-inner">
+    <div class="hdr-top">
+      <div class="hdr-logo">&#128293; HL0FRC-AI</div>
+      <div class="badge-ver">v5.0</div>
+    </div>
+    <div class="hdr-sub">
+      대한적십자사 서울특별시지사 재난대응봉사회 AI총무 시스템 &nbsp;|&nbsp; 문서관리 &middot; 대시보드 &middot; 회장 승인 &middot; Firebase 연동
+      &nbsp;|&nbsp;
+      <button type="button" id="btnLogout" onclick="gateLogout()" style="display:none;background:rgba(255,255,255,.14);color:#fff;border:0;border-radius:8px;padding:3px 10px;font-size:12px;cursor:pointer">로그아웃</button>
+      <span class="led"><span class="led-dot" id="hdrLedDot"></span><span id="hdrLedTxt" style="font-size:10px;color:#aac0e0">DB 미연결</span></span>
+    </div>
+  </div>
+  <div class="hdr-dept">
+    <div class="hdr-dept-inner">
+      <div style="font-size:11px;color:#7a9cc8">&#127970; 인시스 그룹 AI혁신 R&amp;D센터</div>
+      <a href="https://github.com/HL0FRC/RCSEOUL" target="_blank" style="font-size:11px;color:#5a9ed8;text-decoration:none">&#128279; GitHub: HL0FRC/RCSEOUL</a>
+    </div>
+  </div>
+</div>
+
+<!-- 탭 -->
+<div class="tabs">
+  <div class="tabs-inner">
+    <div class="tab active" onclick="showTab('dash',this)">&#128202; 대시보드</div>
+    <div class="tab" onclick="showTab('upload',this)">&#128228; 데이터 업로드</div>
+    <div class="tab" onclick="showTab('docs',this)">&#128193; 문서현황</div>
+    <div class="tab" onclick="showTab('members',this)">&#128101; 임원&middot;회원</div>
+    <div class="tab" onclick="showTab('write',this)">&#9997; 문서작성</div>
+    <div class="tab" onclick="showTab('report',this)">&#128203; 월간보고서</div>
+  </div>
+</div>
+
+<div class="wrap">
+
+<!-- ══ 대시보드 ══ -->
+<div class="tabcontent active" id="tab-dash">
+  <div class="howto-banner">
+    <div class="howto-title">&#128161; 사용 흐름</div>
+    <div class="howto-steps">
+      <div class="howto-step">1&#65378; 데이터 업로드</div>
+      <div class="howto-step">2&#65378; 문서작성</div>
+      <div class="howto-step">3&#65378; 회장 승인</div>
+      <div class="howto-step">4&#65378; 문서현황 관리</div>
+      <div class="howto-step">5&#65378; 월간보고서</div>
+    </div>
+  </div>
+
+  <div class="guide-grid">
+    <div class="guide-card" onclick="showTab('upload',document.querySelectorAll('.tab')[1])">
+      <div class="guide-icon">&#128228;</div><div class="guide-title">데이터 업로드</div>
+      <div class="guide-desc">파일&middot;텍스트&middot;직접입력</div>
+    </div>
+    <div class="guide-card" onclick="showTab('docs',document.querySelectorAll('.tab')[2])">
+      <div class="guide-icon">&#128193;</div><div class="guide-title">문서현황</div>
+      <div class="guide-desc">연도별 문서 관리</div>
+    </div>
+    <div class="guide-card" onclick="showTab('members',document.querySelectorAll('.tab')[3])">
+      <div class="guide-icon">&#128101;</div><div class="guide-title">임원&middot;회원</div>
+      <div class="guide-desc">조직&middot;활동시간</div>
+    </div>
+    <div class="guide-card" onclick="showTab('write',document.querySelectorAll('.tab')[4])">
+      <div class="guide-icon">&#9997;</div><div class="guide-title">문서작성</div>
+      <div class="guide-desc">공문&middot;보고서 작성</div>
+    </div>
+    <div class="guide-card" onclick="showTab('report',document.querySelectorAll('.tab')[5])">
+      <div class="guide-icon">&#128203;</div><div class="guide-title">월간보고서</div>
+      <div class="guide-desc">활동보고서 생성</div>
+    </div>
+  </div>
+
+  <div class="kpi-grid">
+    <div class="kpi"><div class="kpi-label">정회원</div><div class="kpi-value" id="kpiMem">-</div><div class="kpi-sub">명</div></div>
+    <div class="kpi"><div class="kpi-label">2025 문서</div><div class="kpi-value">15</div><div class="kpi-sub">건</div></div>
+    <div class="kpi"><div class="kpi-label">2024 활동</div><div class="kpi-value">2,201</div><div class="kpi-sub">시간</div></div>
+    <div class="kpi"><div class="kpi-label">2024 콘테스트</div><div class="kpi-value">1위</div><div class="kpi-sub">단체부문</div></div>
+    <div class="kpi"><div class="kpi-label">2026 문서</div><div class="kpi-value">1</div><div class="kpi-sub">건</div></div>
+  </div>
+
+  <div class="chart-grid">
+    <div class="chart-box"><h4>&#128200; 월별 활동시간 (2024)</h4><div class="chart-cv"><canvas id="chartMonth"></canvas></div></div>
+    <div class="chart-box"><h4>&#127919; 활동 구분별 (2024)</h4><div class="chart-cv"><canvas id="chartPie"></canvas></div></div>
+    <div class="chart-box"><h4>&#128202; 월별 문서발행 (2025)</h4><div class="chart-cv"><canvas id="chartDocs"></canvas></div></div>
+    <div class="chart-box"><h4>&#128196; 문서 유형별 (2025)</h4><div class="chart-cv"><canvas id="chartType"></canvas></div></div>
+  </div>
+</div>
+
+<!-- ══ 데이터 업로드 ══ -->
+<div class="tabcontent" id="tab-upload">
+  <div class="howto-banner">
+    <div class="howto-title">&#128228; 데이터 업로드 방법</div>
+    <div class="howto-steps">
+      <div class="howto-step">파일 드래그&amp;드롭 또는 클릭</div>
+      <div class="howto-step">직접입력 카드에 텍스트 입력</div>
+      <div class="howto-step">저장 시 Firebase 자동 저장</div>
+    </div>
+  </div>
+
+  <div class="upload-grid">
+    <!-- 텍스트/카카오톡 -->
+    <div class="upload-card" id="uc-txt" ondragover="dragOver(event,'uc-txt')" ondragleave="dragLeave('uc-txt')" ondrop="dropFile(event,'txt')">
+      <input type="file" accept=".txt,.csv" onchange="handleFile(this.files,'txt')">
+      <div class="up-icon">&#128172;</div>
+      <div class="up-title">텍스트 / 카카오톡</div>
+      <div class="up-desc">카카오톡 대화 내보내기(.txt)<br>활동일지 CSV 파일</div>
+      <div class="up-ext"><span class="ext-tag ext-txt">.TXT</span><span class="ext-tag ext-txt">.CSV</span></div>
+      <div class="prog-bar" id="pb-txt"><div class="prog-fill" id="pf-txt"></div></div>
+    </div>
+    <!-- 엑셀 -->
+    <div class="upload-card" id="uc-xls" ondragover="dragOver(event,'uc-xls')" ondragleave="dragLeave('uc-xls')" ondrop="dropFile(event,'xls')">
+      <input type="file" accept=".xlsx,.xls" onchange="handleFile(this.files,'xls')">
+      <div class="up-icon">&#128200;</div>
+      <div class="up-title">엑셀 파일</div>
+      <div class="up-desc">활동일지&middot;참석자 명단<br>예산&middot;회계 엑셀 파일</div>
+      <div class="up-ext"><span class="ext-tag ext-xls">.XLSX</span><span class="ext-tag ext-xls">.XLS</span></div>
+      <div class="prog-bar" id="pb-xls"><div class="prog-fill" id="pf-xls"></div></div>
+    </div>
+    <!-- PDF -->
+    <div class="upload-card" id="uc-pdf" ondragover="dragOver(event,'uc-pdf')" ondragleave="dragLeave('uc-pdf')" ondrop="dropFile(event,'pdf')">
+      <input type="file" accept=".pdf" onchange="handleFile(this.files,'pdf')">
+      <div class="up-icon">&#128196;</div>
+      <div class="up-title">PDF 문서</div>
+      <div class="up-desc">기존 공문&middot;결과보고서<br>회의록&middot;훈련자료 PDF</div>
+      <div class="up-ext"><span class="ext-tag ext-pdf">.PDF</span></div>
+      <div class="prog-bar" id="pb-pdf"><div class="prog-fill" id="pf-pdf"></div></div>
+    </div>
+    <!-- 이미지 -->
+    <div class="upload-card" id="uc-img" ondragover="dragOver(event,'uc-img')" ondragleave="dragLeave('uc-img')" ondrop="dropFile(event,'img')">
+      <input type="file" accept=".jpg,.jpeg,.png" onchange="handleFile(this.files,'img')">
+      <div class="up-icon">&#128247;</div>
+      <div class="up-title">이미지 파일</div>
+      <div class="up-desc">훈련 사진&middot;현장 기록<br>참석자 서명부 스캔본</div>
+      <div class="up-ext"><span class="ext-tag ext-img">.JPG</span><span class="ext-tag ext-img">.PNG</span></div>
+      <div class="prog-bar" id="pb-img"><div class="prog-fill" id="pf-img"></div></div>
+    </div>
+    <!-- 음성 -->
+    <div class="upload-card" id="uc-aud" ondragover="dragOver(event,'uc-aud')" ondragleave="dragLeave('uc-aud')" ondrop="dropFile(event,'aud')">
+      <input type="file" accept=".mp3,.m4a,.wav" onchange="handleFile(this.files,'aud')">
+      <div class="up-icon">&#127908;</div>
+      <div class="up-title">음성 녹음 파일</div>
+      <div class="up-desc">회의&middot;훈련 음성 녹음<br>STT 변환 후 내용 추출</div>
+      <div class="up-ext"><span class="ext-tag ext-aud">.MP3</span><span class="ext-tag ext-aud">.M4A</span></div>
+      <div class="prog-bar" id="pb-aud"><div class="prog-fill" id="pf-aud"></div></div>
+    </div>
+  </div>
+
+  <!-- 직접 입력 카드 -->
+  <div class="section">
+    <div class="sec-hdr">
+      <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+        <span style="font-size:17px">&#9997;</span>
+        <span class="sec-title">직접 입력</span>
+        <span style="font-size:11px;color:var(--txt3)">육하원칙(누가&middot;언제&middot;어디서&middot;무엇을&middot;어떻게&middot;왜)에 따라 입력 &mdash; 자동 파싱&middot;분류&middot;Firebase 저장</span>
+      </div>
+      <div style="display:flex;align-items:center;gap:8px">
+        <span style="font-size:11px;color:var(--txt3)" id="directCharCount">0자</span>
+        <div id="directFbStatus" style="display:none;font-size:11px;padding:3px 10px;border-radius:6px;font-weight:600"></div>
+      </div>
+    </div>
+    <div style="background:#f0f4ff;border:1px solid #c8d8f8;border-radius:7px;padding:6px 11px;margin-bottom:7px;font-size:12px;color:var(--navy);line-height:1.6">
+      &#128161; <b>입력 예시:</b> 2026년 6월 15일(월) 재난안전센터 2층에서 임원 월례회를 개최. 참석자 홍길동(HL0AAA), 김봉사(HL0BBB) 등 8명. 드론훈련 일정 및 8.15 콘테스트 참여 논의&middot;결정.
+    </div>
+    <textarea id="directContent" oninput="updDirectCount()"
+      placeholder="날짜, 장소, 참석자, 활동내용, 결정사항 등을 자유롭게 입력하세요. 제목과 일자가 포함된 경우 자동 파싱하여 분류합니다."
+      style="width:100%;height:110px;padding:8px 10px;border:1px solid var(--border);border-radius:7px;font-size:13px;color:var(--txt);font-family:inherit;resize:vertical;min-height:80px;line-height:1.7;overflow-y:auto"></textarea>
+    <div style="display:flex;gap:7px;margin-top:7px;flex-wrap:wrap">
+      <button class="btn-p" onclick="saveDirectInput()">&#128190; 저장</button>
+      <button class="btn-o" onclick="parseDirectInput()">&#128269; 파싱 미리보기</button>
+      <button class="btn-o" onclick="applyDirectToDoc()">&#9997; 문서작성 적용</button>
+      <button class="btn-o" onclick="clearDirectInput()">&#128465; 초기화</button>
+    </div>
+    <div id="directParseResult" style="display:none;margin-top:9px;background:#f5f7fc;border:1px solid var(--border);border-radius:8px;padding:10px 12px"></div>
+    <div id="directSavedList" style="margin-top:9px"></div>
+  </div>
+
+  <!-- 파싱 결과 -->
+  <div class="section" id="parseSection" style="display:none">
+    <div class="sec-hdr"><span class="sec-title">&#128269; 파싱 결과</span>
+      <button class="btn-p" onclick="applyParsed()">&#9997; 문서작성 적용</button></div>
+    <div id="parseContent"></div>
+  </div>
+
+  <!-- 업로드 이력 -->
+  <div class="section">
+    <div class="sec-hdr"><span class="sec-title">&#128203; 업로드 이력</span>
+      <button class="btn-o" onclick="clearLog()">&#128465; 전체 삭제</button></div>
+    <div id="uploadLog"></div>
+  </div>
+</div>
+
+<!-- ══ 문서현황 ══ -->
+<div class="tabcontent" id="tab-docs">
+  <div class="section">
+    <div class="sec-hdr">
+      <span class="sec-title">&#128193; 연도별 문서현황</span>
+      <select id="docYear" onchange="renderDocs(this.value)" style="padding:6px 11px;border:1px solid var(--border);border-radius:7px;font-size:13px;font-family:inherit;color:var(--txt)">
+        <option value="2026">2026년</option>
+        <option value="2025">2025년</option>
+        <option value="2024">2024년</option>
+      </select>
+    </div>
+    <div style="overflow-x:auto">
+      <table class="tbl">
+        <thead><tr><th>문서번호</th><th>일자</th><th>제목</th><th>유형</th><th>참여</th><th>시간</th><th>장소</th></tr></thead>
+        <tbody id="docsBody"></tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- ══ 임원·회원 ══ -->
+<div class="tabcontent" id="tab-members">
+  <div class="section">
+    <div class="sec-hdr"><span class="sec-title">&#128081; 임원진 (2026.06.01 기준)</span></div>
+    <div class="exec-grid" id="execGrid"></div>
+  </div>
+  <div class="section">
+    <div class="sec-hdr">
+      <span class="sec-title">&#128101; 회원</span>
+      <div style="display:flex;gap:7px;align-items:center">
+        <button class="btn-p" id="memSaveBtn" onclick="saveMembers()" style="font-size:12px;padding:6px 14px">&#128190; 저장</button>
+      <select id="memYear" onchange="renderMember(this.value)" style="padding:6px 11px;border:1px solid var(--border);border-radius:7px;font-size:13px;font-family:inherit;color:var(--txt)">
+        <option value="2026">2026년 활동시간</option>
+        <option value="2025">2025년 활동시간</option>
+        <option value="2024">2024년 활동시간</option>
+      </select>
+      </div>
+    </div>
+    <div style="overflow-x:auto">
+      <table class="tbl">
+        <thead><tr><th>이름</th><th>콜사인</th><th>상태</th><th>소속</th><th>활동시간</th><th>누적시간</th><th>가입</th></tr></thead>
+        <tbody id="memBody"></tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- ══ 문서작성 ══ -->
+<div class="tabcontent" id="tab-write">
+  <div class="section">
+    <div class="sec-hdr"><span class="sec-title">&#9997; 문서 작성</span></div>
+    <div class="doctype-grid" id="docTypeGrid">
+      <div class="doctype sel" onclick="selType(this,'행사개최')">행사개최</div>
+      <div class="doctype" onclick="selType(this,'훈련시행')">훈련시행</div>
+      <div class="doctype" onclick="selType(this,'교육시행')">교육시행</div>
+      <div class="doctype" onclick="selType(this,'결과보고')">결과보고</div>
+      <div class="doctype" onclick="selType(this,'활동보고')">활동보고</div>
+      <div class="doctype" onclick="selType(this,'승인의건')">승인의건</div>
+      <div class="doctype" onclick="selType(this,'총회')">총회</div>
+      <div class="doctype" onclick="selType(this,'회의록')">회의록</div>
+      <div class="doctype" onclick="selType(this,'기타')">기타</div>
+    </div>
+    <div class="field"><label>문서번호</label><input type="text" id="fDocNo" value="재난대응 2026-001"></div>
+    <div class="field"><label>제목</label><input type="text" id="fTitle" placeholder="예: 2026년 6월 월례회 개최의 건"></div>
+    <div class="field"><label>일자</label><input type="date" id="fDate"></div>
+    <div class="field"><label>일시</label><input type="text" id="fTime" placeholder="예: 2026.06.15(월) 19:00~21:00"></div>
+    <div class="field"><label>장소</label><input type="text" id="fPlace" placeholder="예: 재난안전센터 2층"></div>
+    <div class="field"><label>참여</label><input type="text" id="fCount" placeholder="예: 임원 8명"></div>
+    <div class="field"><label>주요 내용</label><textarea id="fContent" placeholder="활동 내용을 입력하세요"></textarea></div>
+    <div class="field"><label>협조 사항</label><input type="text" id="fCooper" placeholder="예: 무선실 사용 협조"></div>
+    <div style="display:flex;gap:7px;flex-wrap:wrap">
+      <button class="btn-o" onclick="doPreview()">&#128065; 미리보기</button>
+      <button class="btn-p" onclick="doApproval()">&#128228; 회장 승인 요청</button>
+    </div>
+  </div>
+  <div class="section" id="previewArea" style="display:none">
+    <div class="sec-hdr"><span class="sec-title">&#128196; 문서 미리보기</span></div>
+    <div style="border:1px solid var(--border);border-radius:8px;padding:20px;background:#fff;font-size:13px;line-height:1.8;color:var(--txt)">
+      <div style="text-align:center;font-size:18px;font-weight:800;color:var(--navy);margin-bottom:14px" id="pTitle"></div>
+      <div style="display:flex;justify-content:space-between;font-size:12px;color:var(--txt2);margin-bottom:12px">
+        <span>문서번호: <span id="pDocNo"></span></span><span>일자: <span id="pDate"></span></span>
+      </div>
+      <div style="white-space:pre-wrap;color:var(--txt)" id="pBody"></div>
+      <div style="text-align:center;margin-top:18px;font-weight:700;color:var(--navy)">대한적십자사 서울특별시지사 재난대응봉사회</div>
+    </div>
+  </div>
+</div>
+
+<!-- ══ 월간보고서 ══ -->
+<div class="tabcontent" id="tab-report">
+  <div class="section">
+    <div class="sec-hdr">
+      <span class="sec-title">&#128203; 월간 활동보고서</span>
+      <div style="display:flex;gap:7px">
+        <button class="btn-o" onclick="genReport()">&#128221; 보고서 생성</button>
+        <button class="btn-p" onclick="printReport()">&#128424; 인쇄 / PDF</button>
+      </div>
+    </div>
+    <div style="display:flex;gap:8px;margin-bottom:10px;flex-wrap:wrap">
+      <select id="rptYear" onchange="genReport()" style="padding:6px 11px;border:1px solid var(--border);border-radius:7px;font-size:13px;font-family:inherit;color:var(--txt)">
+        <option value="2026">2026년</option>
+      </select>
+      <select id="rptMonth" onchange="genReport()" style="padding:6px 11px;border:1px solid var(--border);border-radius:7px;font-size:13px;font-family:inherit;color:var(--txt)">
+        <option value="06">6월</option>
+        <option value="05" selected>5월</option>
+      </select>
+    </div>
+    <div id="reportDoc"></div>
+  </div>
+</div>
+
+</div><!-- /wrap -->
+
+<!-- 푸터 -->
+<div class="footer">
+  인시스 그룹 AI혁신 R&amp;D센터 &nbsp;|&nbsp; HL0FRC-AI 재난대응봉사회 AI총무 시스템 v5.0 &nbsp;|&nbsp;
+  <a href="https://github.com/HL0FRC/RCSEOUL" target="_blank">GitHub</a>
+</div>
+
+<script>
+
+/* ── 전역 ── */
+var FB = { cfg:null, app:null, db:null, connected:false, _sdkWait:0, _retryCount:0 };
+var uploadLog = [];
+var selDocType = '행사개최';
+var directSavedItems = [];
+var cM, cP, cD, cT;
+
+/* ── 탭 전환 ── */
+function showTab(id, el) {
+  document.querySelectorAll('.tabcontent').forEach(function(t){ t.classList.remove('active'); });
+  document.querySelectorAll('.tab').forEach(function(t){ t.classList.remove('active'); });
+  var tc = document.getElementById('tab-' + id);
+  if (tc) tc.classList.add('active');
+  if (el) el.classList.add('active');
+  if (id === 'report') genReport();
+}
+
+/* ── 문서현황 렌더 ── */
+function renderDocs(year) {
+  var body = document.getElementById('docsBody');
+  var list = DOCS[year] || [];
+  var h = '';
+  list.forEach(function(d){
+    h += '<tr><td>'+d.no+'</td><td>'+d.dt+'</td><td style="white-space:normal">'+d.ti+'</td><td>'+d.tp+'</td><td>'+d.cnt+'</td><td>'+d.h+'</td><td>'+d.pl+'</td></tr>';
+  });
+  if (!list.length) h = '<tr><td colspan="7" style="text-align:center;color:var(--txt3);padding:18px">'+'문서가 없습니다.'+'</td></tr>';
+  body.innerHTML = h;
+}
+
+/* ── 회원 렌더 ── */
+function renderMember(year) {
+  var body = document.getElementById('memBody');
+  var hk = 'h' + year.substring(2);
+  var yy = year.substring(2);
+  var STATUS = ['정회원','준회원','신입','명예회원','SILENT KEY','\u2014'];
+  var stColors = {
+    '정회원':'background:var(--green-l);color:var(--green)',
+    '준회원':'background:#e3f2fd;color:#1565c0',
+    '신입':'background:var(--blue-l);color:var(--blue)',
+    '명예회원':'background:#f3e5f5;color:#7b1fa2',
+    'SILENT KEY':'background:#f5f5f5;color:#888'
+  };
+  var h = '';
+  var cnt = 0;
+  MEMBERS.forEach(function(m, idx){
+    var st = (m.st && m.st[yy]) ? m.st[yy] : '정회원';
+    if (st === '\u2014') return;
+    cnt++;
+    var opts = '';
+    STATUS.forEach(function(s){ opts += '<option value="'+s+'"'+(s===st?' selected':'')+'>'+s+'</option>'; });
+    h += '<tr><td>'+maskName(m.name)+'</td>';
+    /* 콜사인 편집 (폰트 통일) */
+    h += '<td><input type="text" value="'+m.cs+'" onchange="editMember('+idx+',\'cs\',this.value)" style="width:78px;font-size:13px;font-family:inherit;padding:3px 6px;border:1px solid var(--border);border-radius:5px;color:var(--txt)"></td>';
+    /* 상태 */
+    h += '<td><select onchange="changeMemberStatus('+idx+',\''+yy+'\',this.value)" style="font-size:11px;padding:2px 6px;border:1px solid var(--border);border-radius:5px;font-family:inherit;'+(stColors[st]||'')+'">'+opts+'</select></td>';
+    /* 소속 편집 */
+    h += '<td><input type="text" value="'+m.team+'" onchange="editMember('+idx+',\'team\',this.value)" style="width:90px;font-size:13px;font-family:inherit;padding:3px 6px;border:1px solid var(--border);border-radius:5px;color:var(--txt)"></td>';
+    h += '<td>'+(m[hk]||0)+'H</td>';
+    h += '<td>'+m.acc+'H</td>';
+    h += '<td>'+m.j+'</td></tr>';
+  });
+  body.innerHTML = h;
+  var sec = body.closest('.section');
+  if (sec) {
+    var t = sec.querySelector('.sec-title');
+    if (t) t.innerHTML = '&#128101; ' + year + '년 회원 (' + cnt + '명)';
+  }
+}
+
+/* 콜사인/소속 편집 (즉시 메모리 반영, 저장은 버튼) */
+function editMember(idx, field, value) {
+  var m = MEMBERS[idx];
+  if (!m) return;
+  m[field] = value.trim();
+  m._edited = true;
+  /* 저장 버튼 강조 */
+  var btn = document.getElementById('memSaveBtn');
+  if (btn) { btn.style.background = 'var(--red)'; btn.textContent = '\uD83D\uDCBE 저장 (변경사항 있음)'; }
+}
+
+/* 회원 명부 전체 저장 → Firebase */
+function saveMembers() {
+  var saved = 0, total = 0;
+  if (FB.connected && FB.db) {
+    MEMBERS.forEach(function(m){
+      total++;
+      FB.db.collection('members').doc(m.cs || m.name).set({
+        name:m.name, callsign:m.cs, team:m.team,
+        h24:m.h24, h25:m.h25, h26:m.h26, acc:m.acc, joined:m.j, st:m.st
+      }, {merge:true})
+      .then(function(){ saved++; if(saved>=total) showMemberToast('\u2705 '+total+'명 Firebase 저장 완료'); })
+      .catch(function(e){ console.warn(e); });
+    });
+  } else {
+    showMemberToast('\u2705 Firebase 연결 안 됨 — 저장되지 않았습니다');
+  }
+  /* 저장 버튼 원복 */
+  var btn = document.getElementById('memSaveBtn');
+  if (btn) { btn.style.background = 'var(--blue)'; btn.textContent = '\uD83D\uDCBE 저장'; }
+}
+
+/* 회원 상태 변경 */
+function changeMemberStatus(idx, yy, newSt) {
+  var m = MEMBERS[idx];
+  if (!m) return;
+  if (!m.st) m.st = {'24':'정회원','25':'정회원','26':'정회원'};
+  ['24','25','26'].forEach(function(y){ if (parseInt(y) >= parseInt(yy)) m.st[y] = newSt; });
+  if (FB.connected && FB.db) {
+    FB.db.collection('members').doc(m.cs || m.name).set({ name:m.name, callsign:m.cs, st:m.st }, {merge:true})
+    .then(function(){ showMemberToast(m.name + ' \u2192 ' + newSt + ' (' + (2000+parseInt(yy)) + '년부터 저장)'); })
+    .catch(function(e){ showMemberToast('\u26A0\uFE0F 저장 실패: ' + e.message); });
+  } else {
+    showMemberToast(m.name + ' \u2192 ' + newSt + ' (저장 안 됨)');
+  }
+  var memYear = document.getElementById('memYear');
+  if (memYear) renderMember(memYear.value);
+}
+
+function showMemberToast(msg) {
+  var t = document.getElementById('memberToast');
+  if (!t) {
+    t = document.createElement('div');
+    t.id = 'memberToast';
+    t.style.cssText = 'position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:var(--navy);color:#fff;padding:10px 20px;border-radius:8px;font-size:13px;font-weight:600;z-index:9999;box-shadow:0 4px 16px rgba(0,0,0,.25);opacity:0;transition:opacity .3s';
+    document.body.appendChild(t);
+  }
+  t.textContent = msg;
+  t.style.opacity = '1';
+  clearTimeout(t._timer);
+  t._timer = setTimeout(function(){ t.style.opacity='0'; }, 3000);
+}
+
+/* 회원 상태 직접 변경 (해당 연도부터 반영) */
+function changeMemberStatus(idx, yy, newSt) {
+  var m = MEMBERS[idx];
+  if (!m) return;
+  if (!m.st) m.st = {'24':'정회원','25':'정회원','26':'정회원'};
+  /* 해당 연도부터 변경 (이전 연도 유지) */
+  ['24','25','26'].forEach(function(y){
+    if (parseInt(y) >= parseInt(yy)) m.st[y] = newSt;
+  });
+  /* Firebase 즉시 저장 */
+  if (FB.connected && FB.db) {
+    FB.db.collection('members').doc(m.cs || m.name).set({
+      name:m.name, callsign:m.cs, st:m.st
+    }, {merge:true})
+    .then(function(){ showMemberToast(m.name + ' \u2192 ' + newSt + ' (' + (2000+parseInt(yy)) + '년부터 저장됨)'); })
+    .catch(function(e){ showMemberToast('\u26A0\uFE0F 저장 실패: ' + e.message); });
+  } else {
+    showMemberToast(m.name + ' \u2192 ' + newSt + ' (Firebase 연결 안 됨, 저장 안 됨)');
+  }
+  /* 화면 갱신 */
+  var memYear = document.getElementById('memYear');
+  if (memYear) renderMember(memYear.value);
+}
+
+/* 토스트 알림 */
+function showMemberToast(msg) {
+  var t = document.getElementById('memberToast');
+  if (!t) {
+    t = document.createElement('div');
+    t.id = 'memberToast';
+    t.style.cssText = 'position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:var(--navy);color:#fff;padding:10px 20px;border-radius:8px;font-size:13px;font-weight:600;z-index:9999;box-shadow:0 4px 16px rgba(0,0,0,.25);opacity:0;transition:opacity .3s';
+    document.body.appendChild(t);
+  }
+  t.textContent = msg;
+  t.style.opacity = '1';
+  clearTimeout(t._timer);
+  t._timer = setTimeout(function(){ t.style.opacity='0'; }, 3000);
+}
+
+/* ── 문서작성: 유형 선택 ── */
+function selType(el, type) {
+  document.querySelectorAll('.doctype').forEach(function(d){ d.classList.remove('sel'); });
+  el.classList.add('sel');
+  selDocType = type;
+}
+
+
+
+var ACT_ROWS=[
+{'구분':'3','명':'2026년 제18차 화요정기통신훈련','일':'05월 05일','시간':'21:00~22:00','인정':'1','인원':'11','장소':'각자 \u73FE위치/VHF145.620MHz'},
+{'구분':'3','명':'2026년 제19차 화요정기통신훈련','일':'05월 12일','시간':'21:00~22:00','인정':'1','인원':'11','장소':'각자 \u73FE위치/VHF145.620MHz'},
+{'구분':'1','명':'재난안전센터 업무협의','일':'05월 14일','시간':'11:00~12:00','인정':'1','인원':'2','장소':'재난안전센터'},
+{'구분':'5','명':'청소년 자원봉사 페스티벌 용품 상차','일':'05월 14일','시간':'13:00~14:30','인정':'1.5','인원':'2','장소':'재난안전센터'},
+{'구분':'5','명':'청소년 자원봉사 페스티벌','일':'05월 16일','시간':'08:00~17:00','인정':'9','인원':'2','장소':'왕십리역 광장'},
+{'구분':'5','명':'청소년 자원봉사 페스티벌','일':'05월 16일','시간':'08:00~15:30','인정':'7.5','인원':'1','장소':'왕십리역 광장'},
+{'구분':'5','명':'청소년 자원봉사 페스티벌','일':'05월 16일','시간':'09:00~15:30','인정':'6.5','인원':'1','장소':'왕십리역 광장'},
+{'구분':'5','명':'청소년 자원봉사 페스티벌','일':'05월 16일','시간':'10:00~15:30','인정':'5.5','인원':'1','장소':'왕십리역 광장'},
+{'구분':'5','명':'청소년 자원봉사 페스티벌','일':'05월 16일','시간':'13:00~16:00','인정':'3','인원':'1','장소':'왕십리역 광장'},
+{'구분':'5','명':'청소년 자원봉사 페스티벌','일':'05월 16일','시간':'14:00~15:30','인정':'1.5','인원':'1','장소':'왕십리역 광장'},
+{'구분':'3','명':'2026년 제20차 화요정기통신훈련','일':'05월 19일','시간':'21:00~22:00','인정':'1','인원':'8','장소':'각자 \u73FE위치/VHF145.620MHz'},
+{'구분':'4','명':'서소문고가 붕괴 비상대기','일':'05월 26일','시간':'15:30~17:30','인정':'2','인원':'8','장소':'재난안전센터/각자 \u73FE위치'},
+{'구분':'3','명':'2026년 제21차 화요정기통신훈련','일':'05월 26일','시간':'21:00~22:00','인정':'1','인원':'10','장소':'각자 \u73FE위치/VHF145.620MHz'},
+{'구분':'5','명':'신형 쉘터 불량/수리 점검회의','일':'05월 29일','시간':'15:00~18:00','인정':'3','인원':'3','장소':'신월동 재난안전센터'},
+{'구분':'5','명':'월간활동보고/회계자료정리','일':'05월 31일','시간':'15:00~18:00','인정':'3','인원':'1','장소':'자택'}
+];
+var MEMBERS=[];   /* 회원 명부는 Firebase(members)에서 읽는다. 소스에는 두지 않는다 */
+var DOCS={};      /* 문서 목록은 Firebase(documents)에서 읽는다 */
+var mData={
+'2026':{all:Array(12).fill(0),q1:Array(12).fill(0),q2:Array(12).fill(0),q3:Array(12).fill(0),q4:Array(12).fill(0)},
+'2025':{all:Array(12).fill(0),q1:Array(12).fill(0),q2:Array(12).fill(0),q3:Array(12).fill(0),q4:Array(12).fill(0)},
+'2024':{all:[244,149,117,286,139,97,292,166,284,128,179,120],q1:[0,149,117,286,0,0,0,0,0,0,0,0],q2:[0,0,0,0,139,97,292,0,0,0,0,0],q3:[0,0,0,0,0,0,0,166,284,128,0,0],q4:[0,0,0,0,0,0,0,0,0,0,179,120]}
+};
+var dData={'2026':Array(12).fill(0),'2025':[1,1,2,1,1,3,1,1,0,1,2,0],'2024':Array(11).fill(0).concat([1])};
+var curYr='2026',curQ='all',selDocType='월례회';
+var cM,cP,cD,cT,uploadLog=[];
+
+
+function setYr(yr){['2026','2025','2024'].forEach(function(y){var b=document.getElementById('yr'+y);if(b)b.classList.remove('on');});var b=document.getElementById('yr'+yr);if(b)b.classList.add('on');curYr=yr;updCharts();}
+function setQ(q){['all','q1','q2','q3','q4'].forEach(function(x){var b=document.getElementById('q'+x);if(b)b.classList.remove('on');});var b=document.getElementById('q'+q);if(b)b.classList.add('on');curQ=q;updCharts();}
+function updCharts(){
+  var d=(mData[curYr]&&mData[curYr][curQ])||Array(12).fill(0);
+  var tot=d.reduce(function(a,b){return a+b;},0);
+  cM.data.datasets[0].data=d;
+  document.getElementById('mTitle').textContent=curYr+'년 월별 활동 시간';
+  document.getElementById('mBadge').textContent=curYr==='2026'?'집계 예정':'합계 '+tot+'H';
+  cM.update();
+  var dd=dData[curYr]||Array(12).fill(0);
+  var dt=dd.reduce(function(a,b){return a+b;},0);
+  cD.data.datasets[0].data=dd;
+  document.getElementById('dTitle').textContent=curYr+'년 월별 문서 발행';
+  document.getElementById('dBadge').textContent=dt+'건';
+  cD.update();
+}
+function setDocYr(yr){
+  ['2026','2025','2024'].forEach(function(y){var b=document.getElementById('dy'+y);if(b)b.classList.remove('on');});
+  var b=document.getElementById('dy'+yr);if(b)b.classList.add('on');
+  renderDocs(yr);
+}
+
+
+function selDoc(el,type){
+  document.querySelectorAll('.doc-type').forEach(function(d){d.classList.remove('sel');});
+  el.classList.add('sel');selDocType=type;
+  document.getElementById('fTitle').value=type+' ';
+}
+function doPreview(){
+  var no=document.getElementById('fDocNo').value,dt=document.getElementById('fDate').value,
+      ti=document.getElementById('fTitle').value,tm=document.getElementById('fTime').value,
+      pl=document.getElementById('fPlace').value,cn=document.getElementById('fCount').value,
+      ct=document.getElementById('fContent').value,cp=document.getElementById('fCooper').value;
+  document.getElementById('pDocNo').textContent=no;
+  document.getElementById('pDate').textContent=dt.replace(/-/g,'.');
+  document.getElementById('pTitle').textContent=ti;
+  var body='서울특별시지사 재난대응봉사회 '+selDocType+'을(를) 아래와 같이 개최하고자 하오니 승인하여 주시기 바랍니다.\n\n- 아 래 -\n\n';
+  if(tm)body+='가.  일  시 : '+tm+'\n';
+  if(pl)body+='나.  장  소 : '+pl+'\n';
+  if(cn)body+='다.  참  여 : '+cn+'\n';
+  if(ct)body+='라.  주요 내용\\n'+ct+'\n';
+  if(cp)body+='\n협조 사항 : '+cp+'. 끝.';
+  document.getElementById('pBody').textContent=body;
+  document.getElementById('previewArea').style.display='block';
+  document.getElementById('previewArea').scrollIntoView({behavior:'smooth'});
+}
+function doApproval(){
+  var t=document.getElementById('fTitle').value;
+  if(!t){alert('제목을 입력해주세요.');return;}
+  if(confirm('회장(DS1CLF)에게 승인 요청을 전송하시겠습니까?\n\n문서: '+t))
+    alert('승인 요청이 전송되었습니다. Firebase 연동 시 자동 저장됩니다.');
+}
+function doTestConn(){
+  var pid=document.getElementById('fbPid').value.trim(),dot=document.getElementById('connDot'),
+      lbl=document.getElementById('connLabel'),badge=document.getElementById('fbBadge');
+  lbl.textContent='연결 확인 중...';dot.style.background='#f0c060';
+  setTimeout(function(){
+    if(pid&&pid.length>3){
+      dot.className='conn-dot ok';
+      lbl.textContent='Firebase 프로젝트 확인: '+pid+' — SDK 설정 후 실제 연결 가능';
+      badge.textContent='설정완료';badge.className='sec-badge badge-green';
+    }else{
+      dot.className='conn-dot err';
+      lbl.textContent='Project ID를 올바르게 입력해주세요';
+      badge.textContent='오류';badge.className='sec-badge badge-red';
+    }
+  },1200);
+}
+
+/* ── 업로드 ── */
+function fmtSize(b){if(b<1024)return b+'B';if(b<1048576)return (b/1024).toFixed(1)+'KB';return (b/1048576).toFixed(1)+'MB';}
+function getExt(n){return n.split('.').pop().toLowerCase();}
+function getIcon(n){var e=getExt(n);var m={'txt':'&#128172;','csv':'&#128202;','xlsx':'&#128200;','xls':'&#128200;','pdf':'&#128196;','jpg':'&#128247;','jpeg':'&#128247;','png':'&#128247;','mp3':'&#127908;','m4a':'&#127908;','wav':'&#127908;'};return m[e]||'&#128193;';}
+function dragOver(e,id){e.preventDefault();document.getElementById(id).classList.add('drag');}
+function dragLeave(id){document.getElementById(id).classList.remove('drag');}
+function dropFile(e,type){e.preventDefault();var id='uc-'+type;document.getElementById(id).classList.remove('drag');handleFile(e.dataTransfer.files,type);}
+function animProg(pfId){var pf=document.getElementById(pfId);if(!pf)return;var w=0;var t=setInterval(function(){w+=Math.random()*22+12;if(w>=100){w=100;clearInterval(t);setTimeout(function(){pf.style.width='0';},600);}pf.style.width=w+'%';},130);}
+function handleFile(files,type){
+  if(!files||!files.length)return;
+  for(var i=0;i<files.length;i++){
+    var f=files[i];
+    uploadLog.unshift({name:f.name,size:fmtSize(f.size),ext:getExt(f.name),ts:new Date().toLocaleTimeString(),file:f});
+    animProg('pf-'+type);
+    (function(fi){setTimeout(function(){renderLog();parseMock(fi);},900);})(f);
+  }
+  renderLog();
+}
+function renderLog(){
+  var el=document.getElementById('uploadLog');
+  if(!uploadLog.length){el.innerHTML='<div style="text-align:center;padding:24px 0;color:var(--txt3);font-size:13px">업로드된 파일이 없습니다.</div>';return;}
+  var h='';
+  uploadLog.slice(0,20).forEach(function(it){
+    var sc='log-ok',st='파싱완료';
+    if(it.ext==='mp3'||it.ext==='m4a'||it.ext==='wav'){sc='log-wait';st='STT 변환중';}
+    h+='<div class="log-item"><span class="log-icon">'+getIcon(it.name)+'</span><span class="log-name">'+it.name+'</span><span class="log-size">'+it.size+'</span><span class="log-ts">'+it.ts+'</span><span class="log-sts '+sc+'">'+st+'</span></div>';
+  });
+  el.innerHTML=h;
+}
+function parseMock(file){
+  var sec=document.getElementById('parseSection'),con=document.getElementById('parseContent');
+  var ext=getExt(file.name);
+  var h='<div class="parse-title">파일명: '+file.name+'</div><div class="parse-row">';
+  if(ext==='txt'){
+    h+='<div class="parse-item"><div class="parse-key">감지 유형</div><div class="parse-val">카카오톡 대화</div></div>';
+    h+='<div class="parse-item"><div class="parse-key">대화 건수</div><div class="parse-val">124건</div></div>';
+    h+='<div class="parse-item"><div class="parse-key">참여자</div><div class="parse-val">8명</div></div>';
+    h+='<div class="parse-item"><div class="parse-key">기간</div><div class="parse-val">2026.05.01~06.01</div></div>';
+    h+='</div><div style="font-size:13px;color:var(--txt2);margin-top:8px;line-height:1.7">추출된 주요 활동: 월례회 안건 논의, 드론훈련 일정 조율, 회원 모집 공지</div>';
+  } else if(ext==='xlsx'||ext==='xls'){
+    h+='<div class="parse-item"><div class="parse-key">감지 유형</div><div class="parse-val">활동일지</div></div>';
+    h+='<div class="parse-item"><div class="parse-key">행 수</div><div class="parse-val">32행</div></div>';
+    h+='<div class="parse-item"><div class="parse-key">시트 수</div><div class="parse-val">3개</div></div></div>';
+  } else if(ext==='pdf'){
+    h+='<div class="parse-item"><div class="parse-key">감지 유형</div><div class="parse-val">공문서</div></div>';
+    h+='<div class="parse-item"><div class="parse-key">페이지</div><div class="parse-val">2p</div></div>';
+    h+='<div class="parse-item"><div class="parse-key">문서번호</div><div class="parse-val">재난대응 2025-XXX</div></div></div>';
+  } else if(ext==='jpg'||ext==='jpeg'||ext==='png'){
+    h+='<div class="parse-item"><div class="parse-key">감지 유형</div><div class="parse-val">이미지</div></div>';
+    h+='<div class="parse-item"><div class="parse-key">크기</div><div class="parse-val">'+fmtSize(file.size)+'</div></div></div>';
+  } else {
+    h+='<div class="parse-item"><div class="parse-key">감지 유형</div><div class="parse-val">음성 파일</div></div>';
+    h+='<div class="parse-item"><div class="parse-key">STT</div><div class="parse-val">변환 대기중</div></div></div>';
+  }
+  con.innerHTML=h;sec.style.display='block';
+}
+function applyParsed(){
+  var tabs=document.querySelectorAll('.tab');
+  showTab('write',tabs[4]);
+  alert('파싱된 내용이 문서작성 탭에 적용되었습니다.\\n내용을 확인하고 수정한 후 승인 요청하세요.');
+}
+function clearLog(){uploadLog=[];renderLog();document.getElementById('parseSection').style.display='none';}
+
+function initCharts(){
+  var C=Chart;
+  var lbls=['12월','1월','2월','3월','4월','5월','6월','7월','8월','9월','10월','11월'];
+  var opts={responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{y:{beginAtZero:true,ticks:{font:{size:12}},grid:{color:'rgba(0,0,0,.05)'}},x:{ticks:{font:{size:11}}}}};
+  cM=new C(document.getElementById('chartMonth'),{type:'bar',data:{labels:lbls,datasets:[{label:'H',data:Array(12).fill(0),backgroundColor:'rgba(180,42,28,.72)',borderRadius:4}]},options:opts});
+  cP=new C(document.getElementById('chartPie'),{type:'doughnut',data:{labels:['회의(393H)','재난구호훈련(1316H)','재난구호활동(167H)','일반봉사(272H)','기타(53H)'],datasets:[{data:[393,1316,167,272,53],backgroundColor:['#b52a1c','#155c35','#8e44ad','#8a4200','#4a5568'],borderWidth:2,borderColor:'#fff'}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{position:'bottom',labels:{font:{size:12},boxWidth:12,padding:8}}}}});
+  var opts2={responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{y:{beginAtZero:true,ticks:{stepSize:1,font:{size:12}}},x:{ticks:{font:{size:11}}}}};
+  cD=new C(document.getElementById('chartDocs'),{type:'bar',data:{labels:['1','2','3','4','5','6','7','8','9','10','11','12'],datasets:[{label:'건',data:Array(12).fill(0),backgroundColor:'rgba(18,85,168,.72)',borderRadius:4}]},options:opts2});
+  cT=new C(document.getElementById('chartType'),{type:'bar',data:{labels:['월례회/임원회','드론훈련','결과보고','교육시행','행사/콘테스트'],datasets:[{data:[4,4,3,1,3],backgroundColor:['#1a2744','#b52a1c','#155c35','#8a4200','#8e44ad'],borderRadius:4}]},options:{indexAxis:'y',responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{beginAtZero:true,ticks:{stepSize:1,font:{size:12}}},y:{ticks:{font:{size:11}}}}}});
+}
+
+
+
+/* ── Firebase 연결 ── */
+function doConnect() {
+  FB.cfg = {
+    apiKey:'AIzaSyDub2cXK5h08LuAYq0Qk6I_KkfzgSMwnI4',
+    authDomain:'hl0frc-ai.firebaseapp.com',
+    projectId:'hl0frc-ai',
+    storageBucket:'hl0frc-ai.firebasestorage.app',
+    messagingSenderId:'227854541265',
+    appId:'1:227854541265:web:0385884dff3b47dba900f0'
+  };
+  if (typeof firebase === 'undefined') {
+    setLed('wait', 'SDK 로드 대기...');
+    FB._sdkWait++;
+    if (FB._sdkWait < 30) { setTimeout(doConnect, 500); }
+    else { setLed('err', 'SDK 로드 실패'); }
+    return;
+  }
+  FB._sdkWait = 0;
+  setLed('wait', '연결 중...');
+  try {
+    if (firebase.apps && firebase.apps.length) FB.app = firebase.apps[0];
+    else FB.app = firebase.initializeApp(FB.cfg);
+    FB.db = firebase.firestore();
+    if (!FB._hook) {
+      FB._hook = true;
+      firebase.auth().onAuthStateChanged(function(u){ if (!u) showGate(''); else if (!FB._busy) openForUser(u); });
+    }
+  } catch(e) { setLed('err', e.message); }
+}
+
+function setLed(state, msg) {
+  var dot = document.getElementById('hdrLedDot');
+  var txt = document.getElementById('hdrLedTxt');
+  if (!dot) return;
+  if (state === 'ok') {
+    dot.style.background = '#00e040';
+    dot.style.boxShadow = '0 0 6px 2px rgba(0,220,60,.8)';
+    if (txt) { txt.style.color = '#7fffb0'; txt.textContent = 'DB 연결'; }
+  } else if (state === 'err') {
+    dot.style.background = '#ff2020';
+    dot.style.boxShadow = '0 0 6px 2px rgba(255,30,30,.8)';
+    if (txt) { txt.style.color = '#ff9090'; txt.textContent = 'DB 실패'; }
+  } else {
+    dot.style.background = '#ffaa00';
+    dot.style.boxShadow = '0 0 6px 2px rgba(255,170,0,.8)';
+    if (txt) { txt.style.color = '#ffd479'; txt.textContent = 'DB 연결중'; }
+  }
+}
+
+/* ── v5.0 로그인 (NDRT 포털과 같은 콜사인·보안번호) ── */
+function gel(id){ return document.getElementById(id); }
+function showGate(msg){ gel('gate').style.display='flex'; gel('gateMsg').textContent=msg||''; gel('btnLogout').style.display='none'; FB.connected=false; }
+function gateLogin(){
+  var c=gel('gCall').value.trim().toUpperCase(), p=gel('gPin').value.trim();
+  if(!c||!/^\d{6}$/.test(p)){ gel('gateMsg').textContent='콜사인과 보안번호 6자리를 입력해 주세요'; return; }
+  if(!FB.db){ gel('gateMsg').textContent='연결 중입니다. 잠시 후 다시 눌러 주세요'; return; }
+  FB._busy=true; gel('gBtn').disabled=true; gel('gateMsg').textContent='확인하는 중…';
+  FB.db.collection('ndrt_login').doc(c).get().then(function(s){
+    if(!s.exists) throw {code:'no-pin'};
+    return firebase.auth().signInWithEmailAndPassword(s.data().email,p);
+  }).then(function(r){ return openForUser(r.user); }).catch(function(e){
+    var k=String(e&&e.code||'');
+    gel('gateMsg').textContent=k==='no-pin'?'보안번호가 발급되지 않은 콜사인입니다. 총무에게 요청해 주세요'
+      :/credential|wrong-password|user-not-found/.test(k)?'보안번호가 맞지 않습니다'
+      :/operation-not-allowed/.test(k)?'Firebase에서 이메일/비밀번호 로그인이 꺼져 있습니다'
+      :/permission-denied/.test(k)?'접근 권한이 없습니다':/too-many/.test(k)?'잠시 뒤 다시 시도해 주세요':'로그인에 실패했습니다 ('+k+')';
+  }).then(function(){ FB._busy=false; gel('gBtn').disabled=false; });
+}
+function gateLogout(){ firebase.auth().signOut().then(function(){ location.reload(); }); }
+function openForUser(u){
+  return FB.db.collection('ndrt_uids').doc(u.uid).get().then(function(s){
+    if(!s.exists){ return firebase.auth().signOut().then(function(){ showGate('등록이 해제된 계정입니다. 총무에게 문의해 주세요'); }); }
+    FB.call=s.data().call; FB.connected=true; FB._retryCount=0; setLed('ok');
+    return loadAllData().then(function(){ gel('gate').style.display='none'; gel('gPin').value=''; gel('gateMsg').textContent=''; gel('btnLogout').style.display=''; });
+  }).catch(function(e){ console.error(e); showGate(e&&e.code==='permission-denied'?'접근 권한이 없습니다. 총무에게 문의해 주세요':'자료를 불러오지 못했습니다'); });
+}
+
+/* ── v5.0 자료 읽기: 모두 Firebase 에서 읽는다 (소스·브라우저 저장소에 두지 않음) ── */
+function plain(s){ return String(s==null?'':s).replace(/[<>"]/g,''); }
+function loadAllData(){
+  var db=FB.db;
+  return Promise.all([db.collection('members').get(),db.collection('documents').get(),db.collection('inputs').get(),db.collection('activities').get()]).then(function(r){
+    MEMBERS.length=0;
+    r[0].forEach(function(d){ var x=d.data(); MEMBERS.push({name:plain(x.name),cs:plain(x.callsign||d.id),team:plain(x.team),h24:+x.h24||0,h25:+x.h25||0,h26:+x.h26||0,acc:+x.acc||0,j:plain(x.joined),
+      st:x.st?{'24':plain(x.st['24']),'25':plain(x.st['25']),'26':plain(x.st['26'])}:{'24':'정회원','25':'정회원','26':'정회원'}}); });
+    MEMBERS.sort(function(a,b){ return b.acc-a.acc; });
+    Object.keys(DOCS).forEach(function(k){ delete DOCS[k]; });
+    r[1].forEach(function(d){ var x=d.data(),y=plain(x.year); (DOCS[y]=DOCS[y]||[]).push({no:plain(x.docNo||d.id),dt:plain(x.date),ti:plain(x.title),tp:plain(x.type),cnt:plain(x.participants),h:plain(x.hours),pl:plain(x.place)}); });
+    Object.keys(DOCS).forEach(function(k){ DOCS[k].sort(function(a,b){ return a.no<b.no?-1:1; }); });
+    directSavedItems=[];
+    r[2].forEach(function(d){ var x=d.data(),ts=x.createdAt&&x.createdAt.toDate?x.createdAt.toDate():null,hm={};
+      Object.keys(x.hourMap||{}).forEach(function(k){ hm[plain(k)]=+x.hourMap[k]||0; });
+      directSavedItems.push({docId:d.id,id:ts?ts.getTime():0,title:plain(x.title),date:plain(x.date),place:plain(x.place),what:plain(x.what),who:plain(x.who||(x.members||[]).join(', ')),
+        keyStation:plain(x.keyStation),hourMap:hm,content:String(x.content||''),savedAt:ts?ts.toLocaleString():''}); });
+    directSavedItems.sort(function(a,b){ return b.id-a.id; });
+    var has=false,rows=[];
+    r[3].forEach(function(d){ has=has||d.id==='2026-05'; (d.data().rows||[]).forEach(function(x){ rows.push({'구분':plain(x.gubun),'명':plain(x.name),'일':plain(x.day),'시간':plain(x.time),'인정':plain(x.hours),'인원':plain(x.count),'장소':plain(x.place)}); }); });
+    if(has){ ACT_ROWS=rows; }
+    else{ /* 처음 한 번: 5월 활동 목록을 Firebase 로 올린다 */
+      db.collection('activities').doc('2026-05').set({ym:'2026-05',rows:ACT_ROWS.map(function(x){ return {gubun:x['구분'],name:x['명'],day:x['일'],time:x['시간'],hours:x['인정'],count:x['인원'],place:x['장소']}; })})
+        .catch(function(e){ console.warn('활동 목록 올리기는 임원만 할 수 있습니다', e.code); });
+    }
+    maskSet(MEMBERS.map(function(m){ return m.name; }));
+    gel('kpiMem').textContent=MEMBERS.filter(function(m){ return !m.st||m.st['26']==='정회원'; }).length;
+    var RO=['회장','부회장','감사','총무','기술팀장','구호팀장','드론팀장'];
+    gel('execGrid').innerHTML=MEMBERS.filter(function(m){ return /장|감사|총무|부회장/.test(m.team); })
+      .sort(function(a,b){ return (RO.indexOf(a.team)+99)%99-(RO.indexOf(b.team)+99)%99; })
+      .map(function(m){ return '<div class="exec-card"><div class="exec-role">'+m.team+'</div><div class="exec-name">'+maskName(m.name)+'</div><div class="exec-cs">'+m.cs+'</div></div>'; }).join('');
+    renderDocs((gel('docYear')||{}).value||'2026'); renderMember((gel('memYear')||{}).value||'2026'); loadDirectSaved(); genReport();
+  });
+}
+
+/* ── v5.0 개인정보 가리기: 화면의 이름·생년월일·주민번호·전화번호 가운데를 별표로 (입력 칸 제외) ── */
+var maskRe=null;
+function maskName(s){ s=String(s==null?'':s).trim(); if(s.length<2||s.indexOf('*')>=0||/\d/.test(s))return s; return s.length===2?s.charAt(0)+'*':s.charAt(0)+'*'.repeat(s.length-2)+s.charAt(s.length-1); }
+function maskText(s){
+  s=s.replace(/(^|\D)(\d{2})(?:0[1-9]|1[0-2])(?:0[1-9]|[12]\d|3[01])([- ]?)[1-8]\d{4}(\d{2})(?!\d)/g,'$1$2****$3*****$4')
+   .replace(/(^|\D)(01[016-9])([-. )]{0,2})(\d{3,4})([-. ]?)(\d{4})(?!\d)/g,function(m,a,b,c,d,e,f){ return a+b+c+'*'.repeat(d.length)+e+f; });
+  return maskRe?s.replace(maskRe,function(m,a,n,b){ return n?a+maskName(n):maskName(b); }):s;
+}
+function maskNode(n){
+  if(n.nodeType===3){ var p=n.parentElement; if(!p||p.closest('textarea,script,style'))return; var v=maskText(n.data); if(v!==n.data)n.data=v; return; }
+  if(n.nodeType!==1)return;
+  var w=document.createTreeWalker(n,NodeFilter.SHOW_TEXT),c=[]; while(w.nextNode())c.push(w.currentNode); c.forEach(maskNode);
+}
+function maskSet(a){
+  var u=a.filter(function(x,i){ return /^[가-힣]{2,5}$/.test(x)&&a.indexOf(x)===i; }),sh=u.filter(function(x){ return x.length===2; }),lo=u.filter(function(x){ return x.length>2; });
+  maskRe=u.length?new RegExp('(^|[^가-힣])('+(sh.join('|')||'(?!)')+')(?=님|씨|[^가-힣]|$)|('+(lo.join('|')||'(?!)')+')','g'):null;
+  maskNode(document.body);
+}
+new MutationObserver(function(ms){ ms.forEach(function(m){ if(m.type==='childList')[].forEach.call(m.addedNodes,maskNode); else maskNode(m.target); }); })
+  .observe(document.body,{childList:true,subtree:true,characterData:true});
+
+/* ── 직접 입력 ── */
+function updDirectCount() {
+  var ta = document.getElementById('directContent');
+  var el = document.getElementById('directCharCount');
+  if (ta && el) el.textContent = ta.value.length + '자';
+}
+
+function autoParseText(text) {
+  var r = { title:'', date:'', place:'', who:'', what:'', isComm:false, keyStation:'', members:[], hours:0, summary:'', hourMap:{}, note:'' };
+  var ROSTER = MEMBERS.map(function(m){ return m.name; });
+
+  function pickNames(str) {
+    /* 실제 회원 명단에 있는 이름만 추출 */
+    var found = [];
+    ROSTER.forEach(function(nm){
+      if (str.indexOf(nm) !== -1 && found.indexOf(nm) === -1) found.push(nm);
+    });
+    return found;
+  }
+
+  /* 날짜 추출: '일시/일자' 줄 우선, '예정' 줄 제외 */
+  var L0 = text.split('\n');
+  var dLine = '';
+  for (var di=0; di<L0.length; di++) {
+    if (/일\s*시|일자/.test(L0[di]) && !/예정/.test(L0[di])) { dLine = L0[di]; break; }
+  }
+  var dmL = dLine.match(/(\d{1,2})\s*월\s*(\d{1,2})/);
+  if (dmL) {
+    r.date = '2026.' + ('0'+dmL[1]).slice(-2) + '.' + ('0'+dmL[2]).slice(-2);
+  } else {
+    var dm = text.match(/(20\d{2})[년.\s]*(\d{1,2})[월.\s]*(\d{1,2})/);
+    if (dm) r.date = dm[1] + '.' + ('0'+dm[2]).slice(-2) + '.' + ('0'+dm[3]).slice(-2);
+  }
+
+  /* 장소 추출: 미정/물색중 우선 판단 */
+  if (/미정|물색|후\ubcf4지|검토 중|선정 예정|장소를 찾|어디로 할지/.test(text)) {
+    r.place = '미정(물색 중)';
+  } else {
+    var pm = text.match(/([가-힣]{2,}(?:센터|광장|지사|회관|무선실|체육관|역|타워))/);
+    if (pm) r.place = pm[1];
+    else {
+      var pm3 = text.match(/장\s*소\s*[:：]\s*([가-힣\w]+)/);
+      if (pm3 && !/미정|관련|검토/.test(pm3[1])) r.place = pm3[1];
+    }
+  }
+
+  /* ── 화요정기통신훈련 ── */
+  var commM = text.match(/(\d+)\s*차\s*화요정기통신훈련/);
+  if (commM || /화요정기통신훈련/.test(text)) {
+    r.isComm = true;
+    r.what = '화요정기통신훈련';
+    if (commM) r.title = '2026년 제' + commM[1] + '차 화요정기통신훈련';
+    else r.title = '화요정기통신훈련';
+
+    /* Key Station */
+    var ksM = text.match(/Key[\s\-]?Station\s*[:：]?\s*([가-힣]{2,4})/i);
+    if (ksM) {
+      var ks = pickNames(ksM[1]);
+      if (ks.length) r.keyStation = ks[0];
+    }
+
+    /* 참석자: '참석자 :' 줄에서만 추출 */
+    var lines = text.split('\n');
+    var atLine = '';
+    for (var li=0; li<lines.length; li++) {
+      if (/참석자\s*[:：]/.test(lines[li])) {
+        atLine = lines[li].replace(/.*[:：]/, '');
+        break;
+      }
+    }
+    r.members = pickNames(atLine);
+    /* 키스테이션이 참석자에 없으면 맨 앞에 추가 */
+    if (r.keyStation && r.members.indexOf(r.keyStation) === -1) r.members.unshift(r.keyStation);
+
+    /* 시간 합산: Key 2H, 나머지 1H */
+    r.members.forEach(function(nm){
+      r.hourMap[nm] = (nm === r.keyStation) ? 2 : 1;
+    });
+    r.who = r.members.join(', ');
+    r.hours = 1;
+    r.summary = (r.date||'') + ' ' + r.title + ' / Key: ' + r.keyStation + ' / 참석 ' + r.members.length + '명';
+    return r;
+  }
+
+  /* ── 일반 활동 ── */
+  r.members = pickNames(text);
+  r.who = r.members.join(', ');
+
+  /* 시간: N시간 또는 14~18시 */
+  var hM = text.match(/(\d+(?:\.\d+)?)\s*시간/);
+  if (hM) r.hours = parseFloat(hM[1]);
+  else {
+    var rangeM = text.match(/(\d{1,2})\s*[~\-]\s*(\d{1,2})\s*시/);
+    if (rangeM) r.hours = parseInt(rangeM[2]) - parseInt(rangeM[1]);
+  }
+  if (r.members.length && r.hours > 0) {
+    r.members.forEach(function(nm){ r.hourMap[nm] = r.hours; });
+  }
+
+    /* \ud68c\uc6d0 \ubcc0\ub3d9 \uac10\uc9c0 */
+  r.memberChanges = [];
+  var ROSTER2 = ROSTER;
+  var chgPat = [
+    [/SILENT\s*KEY|사일런트|별세/i, 'SILENT KEY'],
+    [/명예회원/, '명예회원'],
+    [/정회원으로|정회원 승/, '정회원'],
+    [/준회원/, '준회원'],
+    [/신입회원|신규 가입/, '신입']
+  ];
+  chgPat.forEach(function(cp){
+    if (cp[0].test(text)) {
+      ROSTER2.forEach(function(nm){
+        /* 이름 뒤 20자 이내에 상태 키워드가 있으면 변동 기록 */
+        var ni = text.indexOf(nm);
+        if (ni === -1) return;
+        var seg = text.substring(ni, ni + 25);
+        if (cp[0].test(seg)) {
+          r.memberChanges.push({ name:nm, newStatus:cp[1] });
+        }
+      });
+    }
+  });
+
+  /* 추가 일정 메모: '예정' 줄에서 날짜 추출 */
+  var L1 = text.split('\n');
+  for (var ni=0; ni<L1.length; ni++) {
+    if (/예정/.test(L1[ni])) {
+      var nm2 = L1[ni].match(/(\d{1,2})\s*월\s*(\d{1,2})/);
+      if (nm2) { r.note = nm2[1] + '월 ' + nm2[2] + '일 추가 일정 예정'; break; }
+    }
+  }
+
+  /* 활동 유형 */
+  var tps = [
+    [/답사|사전\s*조사|현장\s*확인|후보지\s*방문|장소\s*물색/, '답사/사전조사'],
+    [/화요정기통신훈련/, '화요정기통신훈련'],
+    [/드론.*훈련|훈련.*드론/, '드론훈련'],
+    [/CPR|심폐소생/, 'CPR교육'],
+    [/무선.*훈련|통신.*훈련/, '무선통신훈련'],
+    [/비상대기|재난\s*구호|구호\s*활동/, '재난대응'],
+    [/봉사|페스티벌|자원봉사/, '봉사활동'],
+    [/월례회|임원회|임원회의/, '월례회/임원회'],
+    [/교육|강습|수강/, '교육'],
+    [/정기총회|총회 개최|총회를 개최/, '총회'],
+    [/회의|협의|점검/, '회의/협의']
+  ];
+  for (var i=0;i<tps.length;i++){ if(tps[i][0].test(text)){ r.what=tps[i][1]; break; } }
+
+  /* 목적/배경 추출 (예: 2027년 전국협의회 총회 숙소) */
+  var purpose = '';
+  var pm2 = text.match(/(20\d{2}년?\s*[가-힣\s]*(?:총회|협의회|행사|대회))/);
+  if (pm2) purpose = pm2[1].trim().replace(/\s+/g,' ');
+
+  var fl = text.trim().split('\n')[0].substring(0,45);
+  if (r.what === '답사/사전조사') {
+    /* 답사: 장소를 찾는 활동이므로 장소 미정 처리 */
+    r.place = '미정(후보지 물색 중)';
+    if (purpose) r.title = purpose + ' 숙소 답사';
+    else r.title = '현장 답사';
+    r.summary = (r.who||'') + ' 회원이 ' + (r.hours||0) + '시간 동안 ' + (purpose||'행사') + ' 숙소 후보지를 답사\u00B7물색';
+  } else if (r.date && r.what) {
+    r.title = r.date + ' ' + r.what;
+  } else if (r.what) {
+    r.title = r.what + (r.place ? ' (' + r.place + ')' : '');
+  } else if (fl) {
+    r.title = fl;
+  } else {
+    r.title = '직접입력';
+  }
+  r.purpose = purpose;
+  return r;
+}
+
+function showDirectStatus(msg, type) {
+  var el = document.getElementById('directFbStatus');
+  if (!el) return;
+  var st = { ok:'background:var(--green-l);color:var(--green)', warn:'background:var(--amber-l);color:var(--amber)' };
+  el.style.cssText = st[type] || st.ok;
+  el.textContent = msg; el.style.display = 'block';
+  setTimeout(function(){ el.style.display='none'; }, 5000);
+}
+
+function showDirectParse(p) {
+  var pr = document.getElementById('directParseResult');
+  if (!pr) return;
+  var h = '<div style="font-size:12px;font-weight:700;color:var(--navy);margin-bottom:8px">&#128269; ' + '파싱 결과 (자동 분류 \u00B7 시간 합산)' + '</div>';
+
+  /* 기본 정보 */
+  h += '<div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:9px">';
+  var fs = [['제목',p.title],['날짜',p.date],['장소',p.place],['활동유형',p.what]];
+  if (p.isComm && p.keyStation) fs.push(['Key Station', p.keyStation + ' (2H)']);
+  fs.forEach(function(f){ if(!f[1])return;
+    h += '<div style="background:var(--card);border:1px solid var(--border);border-radius:7px;padding:6px 11px"><div style="font-size:10px;color:var(--txt3)">'+f[0]+'</div><div style="font-size:13px;font-weight:700;color:var(--navy)">'+f[1]+'</div></div>';
+  });
+  h += '</div>';
+
+  /* 시간 합산 표 */
+  var names = Object.keys(p.hourMap || {});
+  if (names.length) {
+    h += '<div style="font-size:12px;font-weight:700;color:var(--navy);margin-bottom:5px">&#9201; ' + '봉사시간 합산' + ' (' + names.length + '명)</div>';
+    h += '<div style="display:flex;flex-wrap:wrap;gap:5px;margin-bottom:6px">';
+    names.forEach(function(nm){
+      var hrs = p.hourMap[nm];
+      var isKey = (nm === p.keyStation);
+      var bg = isKey ? 'background:var(--amber-l);color:var(--amber);border:1px solid #f0c060' : 'background:var(--green-l);color:var(--green);border:1px solid #b2dfcd';
+      h += '<span style="'+bg+';border-radius:6px;padding:4px 9px;font-size:12px;font-weight:600">'+nm+' +'+hrs+'H'+(isKey?' (Key)':'')+'</span>';
+    });
+    h += '</div>';
+    var totalH = names.reduce(function(s,n){ return s + p.hourMap[n]; }, 0);
+    h += '<div style="font-size:11px;color:var(--txt3)">' + '총 인정시간 합계: ' + totalH + 'H ' + '(저장 시 회원별 2026 누적시간에 자동 합산)' + '</div>';
+  }
+  if (p.memberChanges && p.memberChanges.length) {
+    h += '<div style="margin-top:7px;font-size:12px;font-weight:700;color:var(--navy);margin-bottom:5px">&#128100; ' + '회원 상태 변동' + '</div><div style="display:flex;flex-wrap:wrap;gap:5px">';
+    p.memberChanges.forEach(function(ch){
+      h += '<span style="background:#f3e5f5;color:#7b1fa2;border-radius:6px;padding:4px 9px;font-size:12px;font-weight:600">'+ch.name+' \u2192 '+ch.newStatus+'</span>';
+    });
+    h += '</div>';
+  }
+  if (p.note) {
+    h += '<div style="margin-top:6px;font-size:11px;color:var(--amber);background:var(--amber-l);border-radius:6px;padding:4px 9px">&#128197; ' + p.note + '</div>';
+  }
+  pr.innerHTML = h;
+  pr.style.display = 'block';
+}
+
+function saveDirectInput() {
+  var content = (document.getElementById('directContent')||{}).value || '';
+  if (!content.trim()) { alert('내용을 입력해주세요.'); return; }
+  var p = autoParseText(content);
+
+  /* 회원별 시간 합산 → MEMBERS h26 반영 */
+  var applied = [];
+  var names = Object.keys(p.hourMap || {});
+  names.forEach(function(nm){
+    var hrs = p.hourMap[nm];
+    for (var i=0; i<MEMBERS.length; i++) {
+      var mn = MEMBERS[i].name.replace(/\s/g,'');
+      if (mn === nm.replace(/\s/g,'')) {
+        MEMBERS[i].h26 = (MEMBERS[i].h26||0) + hrs;
+        MEMBERS[i].acc = (MEMBERS[i].acc||0) + hrs;
+        applied.push(nm + ' +' + hrs + 'H');
+        /* Firebase members 갱신 */
+        if (FB.connected && FB.db) {
+          FB.db.collection('members').doc(MEMBERS[i].cs || MEMBERS[i].name).set({
+            name:MEMBERS[i].name, callsign:MEMBERS[i].cs, team:MEMBERS[i].team,
+            h24:MEMBERS[i].h24, h25:MEMBERS[i].h25, h26:MEMBERS[i].h26, acc:MEMBERS[i].acc, joined:MEMBERS[i].j
+          }, {merge:true}).catch(function(e){ console.warn(e); });
+        }
+        break;
+      }
+    }
+  });
+
+  /* 회원 상태 변동 반영 (해당 연도부터) */
+  var curYear = (p.date ? p.date.substring(0,4) : '2026');
+  var yy = curYear.substring(2);
+  if (p.memberChanges && p.memberChanges.length) {
+    p.memberChanges.forEach(function(ch){
+      for (var i=0; i<MEMBERS.length; i++) {
+        if (MEMBERS[i].name.replace(/\s/g,'') === ch.name.replace(/\s/g,'')) {
+          if (!MEMBERS[i].st) MEMBERS[i].st = {'24':'정회원','25':'정회원','26':'정회원'};
+          /* 해당 연도부터 변경 (이전 유지) */
+          ['24','25','26'].forEach(function(y){
+            if (parseInt(y) >= parseInt(yy)) MEMBERS[i].st[y] = ch.newStatus;
+          });
+          if (FB.connected && FB.db) {
+            FB.db.collection('members').doc(MEMBERS[i].cs || MEMBERS[i].name).set({
+              name:MEMBERS[i].name, st:MEMBERS[i].st
+            }, {merge:true}).catch(function(e){ console.warn(e); });
+          }
+          break;
+        }
+      }
+    });
+  }
+
+  /* 활동 기록 저장 */
+  var item = { id:Date.now(), title:p.title, date:p.date, place:p.place, who:p.who, what:p.what,
+               keyStation:p.keyStation, hourMap:p.hourMap, content:content, savedAt:new Date().toLocaleString() };
+  directSavedItems.unshift(item);
+
+  if (FB.connected && FB.db) {
+    FB.db.collection('inputs').add({
+      type: p.isComm ? '화요정기통신훈련' : (p.what || '직접입력'),
+      title:p.title, date:p.date, place:p.place, what:p.what,
+      keyStation:p.keyStation, members:p.members, hourMap:p.hourMap,
+      content:content, createdBy:FB.call,
+      createdAt: firebase.firestore.FieldValue.serverTimestamp()
+    }).then(function(ref){ item.docId = ref.id; showDirectStatus('\u2705 Firebase 저장 + 봉사시간 합산 완료!','ok'); })
+      .catch(function(e){ showDirectStatus('\u26A0\uFE0F 저장 실패: '+e.message,'warn'); });
+  } else {
+    showDirectStatus('\u2705 Firebase 연결 안 됨 — 저장되지 않았습니다','ok');
+  }
+
+  uploadLog.unshift({ name:p.title+'.txt', size:fmtSize(new Blob([content]).size), ext:'txt', ts:new Date().toLocaleTimeString(), file:{name:p.title} });
+  renderLog();
+  loadDirectSaved();
+  showDirectParse(p);
+
+  /* 회원 탭 갱신 */
+  var memYear = document.getElementById('memYear');
+  if (memYear) renderMember(memYear.value);
+}
+
+function parseDirectInput() {
+  var content = (document.getElementById('directContent')||{}).value || '';
+  if (!content.trim()) { alert('내용을 입력해주세요.'); return; }
+  showDirectParse(autoParseText(content));
+}
+
+function applyDirectToDoc() {
+  var content = (document.getElementById('directContent')||{}).value || '';
+  if (!content.trim()) { alert('내용을 입력해주세요.'); return; }
+  var p = autoParseText(content);
+  if (p.title) document.getElementById('fTitle').value = p.title;
+  document.getElementById('fContent').value = content;
+  if (p.place) document.getElementById('fPlace').value = p.place;
+  if (p.who) document.getElementById('fCount').value = p.who;
+  showTab('write', document.querySelectorAll('.tab')[4]);
+  alert('\u2705 문서작성 탭에 적용되었습니다.');
+}
+
+function clearDirectInput() {
+  var el = document.getElementById('directContent');
+  if (el) el.value = '';
+  updDirectCount();
+  var st = document.getElementById('directFbStatus'); if (st) st.style.display='none';
+  var pr = document.getElementById('directParseResult'); if (pr) pr.style.display='none';
+}
+
+function loadDirectSaved() {
+  var el = document.getElementById('directSavedList');
+  if (!el) return;
+  if (!directSavedItems.length) { el.innerHTML=''; return; }
+  var h = '<div style="font-size:12px;font-weight:700;color:var(--navy);margin-bottom:6px">&#128190; '+'저장된 항목'+' ('+directSavedItems.length+'건)</div>';
+  directSavedItems.slice(0,5).forEach(function(it,i){
+    h += '<div style="display:flex;align-items:center;gap:7px;padding:6px 10px;background:#f5f7fc;border:1px solid var(--border);border-radius:7px;margin-bottom:4px">';
+    h += '<div style="flex:1;min-width:0"><div style="font-size:13px;font-weight:700;color:var(--navy);overflow:hidden;text-overflow:ellipsis;white-space:nowrap">'+it.title+'</div>';
+    h += '<div style="font-size:11px;color:var(--txt3)">'+(it.date||'')+(it.place?' | '+it.place:'')+' | '+it.savedAt+'</div></div>';
+    h += '<button onclick="loadDirectItem('+i+')" class="btn-o" style="font-size:11px;padding:3px 9px">'+'불러오기'+'</button>';
+    h += '<button onclick="delDirectItem('+i+')" style="background:var(--red-l);color:var(--red);border:none;border-radius:5px;padding:3px 8px;cursor:pointer;font-size:12px">&#215;</button></div>';
+  });
+  el.innerHTML = h;
+}
+
+function loadDirectItem(i) {
+  var it = directSavedItems[i]; if(!it) return;
+  document.getElementById('directContent').value = it.content;
+  updDirectCount();
+  showDirectStatus('\u1F4C2 불러왔습니다.','ok');
+}
+
+function delDirectItem(i) {
+  if (!confirm('삭제하시겠습니까?')) return;
+  var gone = directSavedItems[i];
+  if (gone && gone.docId) FB.db.collection('inputs').doc(gone.docId).delete().catch(function(e){ showDirectStatus('⚠️ 삭제 실패: ' + e.message, 'warn'); });
+  directSavedItems.splice(i,1);
+  loadDirectSaved();
+}
+
+
+
+/* ── 월간보고서 ── */
+function genReport() {
+  var doc = document.getElementById('reportDoc');
+  if (!doc) return;
+  var yr = (document.getElementById('rptYear')||{}).value || '2026';
+  var mo = (document.getElementById('rptMonth')||{}).value || '05';
+
+  /* 구분 코드 → 명칭 */
+  var TYPE_MAP = {'1':'회의','2':'교육','3':'훈련','4':'재난대응','5':'봉사'};
+
+  /* 기본 활동(ACT_ROWS) 복사 */
+  var allActs = [];
+  ACT_ROWS.forEach(function(r){ allActs.push(r); });
+
+  /* 저장된 직접입력 활동 중 해당 연/월 추가 */
+  try {
+    var saved = directSavedItems;
+    saved.forEach(function(it){
+      if (!it.date) return;
+      var dParts = it.date.split('.');
+      if (dParts[0] === yr && dParts[1] === mo) {
+        /* 구분 코드 결정 */
+        var gubun = '5';
+        if (it.what && it.what.indexOf('훈련') !== -1) gubun = '3';
+        else if (it.what && it.what.indexOf('회의') !== -1) gubun = '1';
+        else if (it.what && it.what.indexOf('교육') !== -1) gubun = '2';
+        else if (it.what && it.what.indexOf('재난') !== -1) gubun = '4';
+        else if (it.what && it.what.indexOf('답사') !== -1) gubun = '5';
+        /* 시간 합계 */
+        var totH = 0;
+        if (it.hourMap) Object.keys(it.hourMap).forEach(function(k){ totH += it.hourMap[k]; });
+        var pCnt = it.hourMap ? Object.keys(it.hourMap).length : 0;
+        var row = {};
+        row['구분'] = gubun;
+        row['명'] = it.title || it.what || '활동';
+        row['일'] = dParts[1] + '월 ' + dParts[2] + '일';
+        row['시간'] = '-';
+        row['인정'] = (totH/Math.max(pCnt,1)).toFixed(0);
+        row['인원'] = String(pCnt);
+        row['장소'] = it.place || '-';
+        row['_user'] = true;
+        row['_who'] = it.who || '';
+        row['_keyStation'] = it.keyStation || '';
+        allActs.push(row);
+      }
+    });
+  } catch(e) { console.warn(e); }
+
+  /* 날짜순 정렬 */
+  allActs.sort(function(a,b){ return (a['일']||'').localeCompare(b['일']||''); });
+
+  /* 테이블 생성 */
+  var rows = '';
+  var totalH = 0;
+  var memberHours = {};
+  allActs.forEach(function(r, i){
+    var bg = r['_user'] ? ' style="background:#f0f8ff"' : '';
+    rows += '<tr'+bg+'><td style="text-align:center">'+(i+1)+'</td>';
+    rows += '<td style="text-align:center">'+TYPE_MAP[r['구분']]||r['구분']+'</td>';
+    rows += '<td>'+r['명']+(r['_keyStation']?' <span style="color:var(--amber);font-size:11px">[Key:'+r['_keyStation']+']</span>':'')+'</td>';
+    rows += '<td style="white-space:nowrap">'+r['일']+'</td>';
+    rows += '<td style="white-space:nowrap">'+r['시간']+'</td>';
+    rows += '<td style="text-align:center">'+r['인정']+'H</td>';
+    rows += '<td style="text-align:center">'+r['인원']+'</td>';
+    rows += '<td>'+r['장소']+'</td></tr>';
+  });
+
+  /* 저장된 활동의 회원별 시간 집계 */
+  try {
+    var saved2 = directSavedItems;
+    saved2.forEach(function(it){
+      if (!it.date) return;
+      var dp = it.date.split('.');
+      if (dp[0]===yr && dp[1]===mo && it.hourMap) {
+        Object.keys(it.hourMap).forEach(function(nm){
+          memberHours[nm] = (memberHours[nm]||0) + it.hourMap[nm];
+        });
+      }
+    });
+  } catch(e){}
+
+  var html = '<div style="border:1px solid var(--border);border-radius:8px;padding:20px;background:#fff">';
+  html += '<div style="text-align:center;font-size:19px;font-weight:800;color:var(--navy);margin-bottom:6px">'+yr+'년 '+mo+'월 재난대응봉사회 활동보고서</div>';
+  html += '<div style="text-align:center;font-size:12px;color:var(--txt3);margin-bottom:14px">대한적십자사 서울특별시지사 재난대응봉사회</div>';
+  html += '<table class="tbl" style="font-size:12px"><thead><tr><th style="text-align:center">번호</th><th style="text-align:center">구분</th><th>활동명</th><th>일자</th><th>시간</th><th style="text-align:center">인정</th><th style="text-align:center">인원</th><th>장소</th></tr></thead><tbody>'+rows+'</tbody></table>';
+
+  /* 회원별 봉사시간 합계 (저장된 활동) */
+  var mhNames = Object.keys(memberHours);
+  if (mhNames.length) {
+    html += '<div style="margin-top:14px;font-size:13px;font-weight:700;color:var(--navy);margin-bottom:6px">&#9201; 회원별 봉사시간 합산 ('+mo+'월)</div>';
+    html += '<div style="display:flex;flex-wrap:wrap;gap:5px">';
+    mhNames.sort(function(a,b){ return memberHours[b]-memberHours[a]; });
+    mhNames.forEach(function(nm){
+      html += '<span style="background:var(--green-l);color:var(--green);border-radius:6px;padding:3px 9px;font-size:12px;font-weight:600">'+nm+' '+memberHours[nm]+'H</span>';
+    });
+    html += '</div>';
+  }
+
+  html += '<div style="text-align:center;margin-top:16px;font-weight:700;color:var(--navy)">대한적십자사 서울특별시지사 재난대응봉사회</div>';
+  html += '</div>';
+  doc.innerHTML = html;
+}
+
+function printReport() {
+  var doc = document.getElementById('reportDoc');
+  if (!doc || !doc.innerHTML) { genReport(); doc = document.getElementById('reportDoc'); }
+  var w = window.open('', '_blank');
+  var css = 'body{font-family:"Malgun Gothic",sans-serif;font-size:12px;padding:20px;color:#1a2233}table{border-collapse:collapse;width:100%}th,td{border:1px solid #aaa;padding:4px 6px}th{background:#eef2f9}@media print{body{padding:0}}';
+  var html = '<!DOCTYPE html><html><head><meta charset="UTF-8"><title>활동보고서</title><style>'+css+'</style></head><body>'+doc.innerHTML+'</body></html>';
+  w.document.write(html); w.document.close(); w.focus();
+  setTimeout(function(){ w.print(); }, 400);
+}
+
+/* ── 초기화 ── */
+document.addEventListener('DOMContentLoaded', function(){
+  var fd = document.getElementById('fDate');
+  if (fd) fd.valueAsDate = new Date();
+  renderDocs('2026');
+  renderMember('2026');
+  loadDirectSaved();
+  doConnect();
+});
+window.addEventListener('load', function(){
+  initCharts();
+});
+
+</script>
+</body>
+</html>
