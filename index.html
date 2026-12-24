@@ -541,7 +541,7 @@ body{font-size:14px;-webkit-font-smoothing:antialiased;}
           <button class="btn-out" type="button" id="btnPin">번호 변경</button>
           <button class="btn-out" type="button" id="btnOut">로그아웃</button>
         </span>
-        <span class="vtag">v6.0</span>
+        <span class="vtag">v6.1</span>
       </div>
     </div>
   </div>
@@ -3039,14 +3039,13 @@ $("ncAdd").addEventListener("click",async function(){
 
 
 /* ═════ v4.9 재해구호전문가 과정 교육대상자 이력 ═════ */
-var EDU_SEED=[["김양섭","강사과정 취득","Y"],["나길원","2028. 5. 16.","Y"],["박 철","2028. 5. 16.","Y"],["박정호","강사과정 취득","Y"],["오세진","2028. 5. 16.","Y"],
-  ["이도희","강사과정 취득","Y"],["이원재","2028. 5. 16.","Y"],["정진철","강사과정 취득","Y"],["지인실","강사과정 취득","Y"]];
+var EDU_SEED=[]; /* v6.1: 개인정보 보호를 위해 실명 기본 명단 삭제 (이력은 Firebase에만 보관) */
 var edEditId="";
 function renderEdu(){
   var ed=canEdit();
   $("eduEdit").hidden=!ed;
   var list=D.edus.slice().sort(function(a,b){ return String(a.name||"").localeCompare(String(b.name||""),"ko"); });
-  $("edSeed").hidden=!(ed&&!list.length);
+  $("edSeed").hidden=!(EDU_SEED.length&&ed&&!list.length);
   $("edList").innerHTML=list.length
     ?'<div class="scroll"><table class="edtb"><thead><tr><th>구분</th><th>이름</th><th>갱신유효기간 만료</th><th class="c">수강 가능</th>'+(ed?'<th>관리</th>':'')+'</tr></thead><tbody>'
       +list.map(function(e,i){
